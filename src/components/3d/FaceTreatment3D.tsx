@@ -234,20 +234,21 @@ function prepareSculpt(
   const object = gltf.scene.clone(true);
 
   const alabaster = new THREE.MeshPhysicalMaterial({
-    color: "#EFE7DC",
-    roughness: 0.74,
+    color: "#F1EAE0",
+    roughness: 0.62,
     metalness: 0,
-    clearcoat: 0.04,
-    clearcoatRoughness: 0.82,
-    sheen: 0.24,
-    sheenRoughness: 0.9,
-    sheenColor: new THREE.Color("#FFF4E6"),
+    clearcoat: 0.12,
+    clearcoatRoughness: 0.55,
+    sheen: 0.32,
+    sheenRoughness: 0.78,
+    sheenColor: new THREE.Color("#FFF6EA"),
   });
 
   let geometry: THREE.BufferGeometry | null = null;
   object.traverse((child) => {
     if (child instanceof THREE.Mesh) {
       child.material = alabaster;
+      child.geometry?.computeVertexNormals();
       if (!geometry) geometry = child.geometry as THREE.BufferGeometry;
     }
   });
