@@ -2,14 +2,17 @@
 
 import {
   Component,
+  Suspense,
   type ReactNode,
   type RefObject,
+  useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, OrbitControls } from "@react-three/drei";
+import { ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import {
   Check,
@@ -37,7 +40,6 @@ const FACE_ZONES = [
     id: "forehead",
     index: "01",
     label: "Forehead",
-    position: [0, 0.82, 0.74] as [number, number, number],
     defaultMode: "Botox" as TreatmentMode,
     defaultDose: 12,
     hint: "Upper face · horizontal expression lines",
@@ -46,7 +48,6 @@ const FACE_ZONES = [
     id: "glabella",
     index: "02",
     label: "Glabella",
-    position: [0, 0.53, 0.88] as [number, number, number],
     defaultMode: "Botox" as TreatmentMode,
     defaultDose: 18,
     hint: "Between the brows · frown lines",
@@ -55,7 +56,6 @@ const FACE_ZONES = [
     id: "periorbital",
     index: "03",
     label: "Periorbital",
-    position: [-0.29, 0.27, 0.87] as [number, number, number],
     defaultMode: "Botox" as TreatmentMode,
     defaultDose: 8,
     hint: "Around the eyes · crow's feet and tear trough",
@@ -64,7 +64,6 @@ const FACE_ZONES = [
     id: "midface",
     index: "04",
     label: "Mid-face",
-    position: [0.44, 0.05, 0.75] as [number, number, number],
     defaultMode: "Filler" as TreatmentMode,
     defaultDose: 1,
     hint: "Cheek · volume and mid-face support",
@@ -73,7 +72,6 @@ const FACE_ZONES = [
     id: "nasolabial",
     index: "05",
     label: "Nasolabial",
-    position: [0.28, -0.14, 0.82] as [number, number, number],
     defaultMode: "Filler" as TreatmentMode,
     defaultDose: 0.8,
     hint: "Fold · smile lines and volume loss",
@@ -82,7 +80,6 @@ const FACE_ZONES = [
     id: "lips",
     index: "06",
     label: "Lips",
-    position: [0, -0.31, 0.95] as [number, number, number],
     defaultMode: "Filler" as TreatmentMode,
     defaultDose: 0.6,
     hint: "Perioral · shape, hydration and definition",
@@ -91,7 +88,6 @@ const FACE_ZONES = [
     id: "jawline",
     index: "07",
     label: "Jawline",
-    position: [0.56, -0.48, 0.54] as [number, number, number],
     defaultMode: "Filler" as TreatmentMode,
     defaultDose: 1,
     hint: "Lower face · contour and definition",
@@ -100,7 +96,6 @@ const FACE_ZONES = [
     id: "chin",
     index: "08",
     label: "Chin",
-    position: [0, -0.8, 0.69] as [number, number, number],
     defaultMode: "Filler" as TreatmentMode,
     defaultDose: 0.5,
     hint: "Lower face · projection and balance",
@@ -132,11 +127,77 @@ function formatDose(value: number): string {
 
 /* ----------------------------- 3D scene ----------------------------- */
 
-const SKIN = "#D9C2AC";
-const SKIN_SHADE = "#CEB59F";
-const FEATURE = "#6B5445";
+export type SculptGender = "female" | "male";
+
+const SCULPT_MODELS: ReadonlyArray<{
+  id: SculptGender;
+  symbol: string;
+  label: string;
+  caption: string;
+}> = [
+  {
+    id: "female",
+    symbol: "♀",
+    label: "Female Model",
+    caption: "Sculpted alabaster bust",
+  },
+  {
+    id: "male",
+    symbol: "♂",
+    label: "Male Model",
+    caption: "Classical portrait bust",
+  },
+];
+
+const MODEL_SCALE = 1.62;
+const MODEL_OFFSET_Y = -0.36;
+
+interface SculptModelConfig {
+  url: string;
+  scale: number;
+  offsetY: number;
+  anchors: ReadonlyArray<{ x: number; y: number }>;
+}
+
+const SCULPT_CONFIGS: Record<SculptGender, SculptModelConfig> = {
+  female: {
+    url: "/models/female-bust.glb",
+    scale: MODEL_SCALE,
+    offsetY: MODEL_OFFSET_Y,
+    anchors: [
+      { x: 0, y: 0.39 },
+      { x: 0, y: 0.32 },
+      { x: -0.25, y: 0.24 },
+      { x: 0.21, y: 0.1 },
+      { x: 0.15, y: -0.055 },
+      { x: 0, y: -0.135 },
+      { x: 0.27, y: -0.21 },
+      { x: 0, y: -0.255 },
+    ],
+  },
+  male: {
+    url: "/models/male-bust.glb",
+    scale: MODEL_SCALE,
+    offsetY: MODEL_OFFSET_Y,
+    anchors: [
+      { x: 0, y: 0.54 },
+      { x: 0, y: 0.43 },
+      { x: -0.22, y: 0.37 },
+      { x: 0.22, y: 0.255 },
+      { x: 0.15, y: 0.1 },
+      { x: 0, y: 0.13 },
+      { x: 0.24, y: 0.02 },
+      { x: 0, y: -0.055 },
+    ],
+  },
+};
+
+type ZonePoint = [number, number, number];
 
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
+const RAY_DOWN = new THREE.Vector3(0, 0, -1);
+const surfaceRay = new THREE.Raycaster();
+const surfaceOrigin = new THREE.Vector3();
 
 function idleMotionEnabled() {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
@@ -145,6 +206,69 @@ function idleMotionEnabled() {
   return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function probeGeometry(geometry: THREE.BufferGeometry) {
+  const probeMesh = new THREE.Mesh(
+    geometry,
+    new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }),
+  );
+  probeMesh.updateMatrixWorld(true);
+
+  return (x: number, y: number) => {
+    surfaceOrigin.set(x, y, 4);
+    surfaceRay.set(surfaceOrigin, RAY_DOWN);
+    const hit = surfaceRay.intersectObject(probeMesh, false)[0];
+    return hit ? hit.point.z : 0.45;
+  };
+}
+
+interface PreparedSculpt {
+  object: THREE.Object3D;
+  zones: ZonePoint[];
+}
+
+function prepareSculpt(
+  gltf: { scene: THREE.Object3D },
+  gender: SculptGender,
+): PreparedSculpt {
+  const config = SCULPT_CONFIGS[gender];
+  const object = gltf.scene.clone(true);
+
+  const alabaster = new THREE.MeshPhysicalMaterial({
+    color: "#EFE7DC",
+    roughness: 0.74,
+    metalness: 0,
+    clearcoat: 0.04,
+    clearcoatRoughness: 0.82,
+    sheen: 0.24,
+    sheenRoughness: 0.9,
+    sheenColor: new THREE.Color("#FFF4E6"),
+  });
+
+  let geometry: THREE.BufferGeometry | null = null;
+  object.traverse((child) => {
+    if (child instanceof THREE.Mesh) {
+      child.material = alabaster;
+      if (!geometry) geometry = child.geometry as THREE.BufferGeometry;
+    }
+  });
+
+  const zones: ZonePoint[] = [];
+  if (geometry) {
+    const probe = probeGeometry(geometry);
+    for (const anchor of config.anchors) {
+      const z = probe(anchor.x, anchor.y);
+      zones.push([
+        anchor.x * config.scale,
+        anchor.y * config.scale + config.offsetY,
+        (z + 0.015) * config.scale,
+      ]);
+    }
+  }
+
+  object.scale.setScalar(config.scale);
+  object.position.y = config.offsetY;
+  return { object, zones };
+}
 function FaceMarker({
   zone,
   active,
@@ -168,10 +292,10 @@ function FaceMarker({
       onPointerLeave={() => setHovered(false)}
       style={{ visibility: "hidden", willChange: "transform" }}
       className={cn(
-        "pointer-events-auto absolute left-0 top-0 isolate grid h-7 w-7 place-items-center rounded-full border text-[0.5625rem] font-semibold tabular-nums shadow-[0_6px_18px_rgba(30,28,26,0.28)] transition-all duration-300",
+        "pointer-events-auto absolute left-0 top-0 isolate grid h-6 w-6 place-items-center rounded-full border text-[0.5rem] font-semibold tabular-nums shadow-[0_5px_14px_rgba(30,28,26,0.26)] transition-all duration-300",
         active
           ? "z-20 scale-110 border-ink bg-ink text-cream"
-          : "z-10 border-cream/80 bg-cream/90 text-ink hover:z-30 hover:scale-110 hover:bg-ink hover:text-cream",
+          : "z-10 border-cream/85 bg-cream/95 text-ink hover:z-30 hover:scale-110 hover:bg-ink hover:text-cream",
       )}
     >
       {active ? (
@@ -183,7 +307,7 @@ function FaceMarker({
       {zone.index}
       <span
         className={cn(
-          "pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full border border-cream/15 bg-ink/92 px-2.5 py-1 text-[0.5625rem] font-semibold uppercase tracking-[0.12em] text-cream shadow-lg backdrop-blur-sm transition-opacity duration-200",
+          "pointer-events-none absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-full border border-cream/15 bg-ink/92 px-2 py-0.5 text-[0.5rem] font-semibold uppercase tracking-[0.12em] text-cream shadow-lg backdrop-blur-sm transition-opacity duration-200",
           hovered || active ? "opacity-100" : "opacity-0",
         )}
       >
@@ -195,29 +319,41 @@ function FaceMarker({
 
 /**
  * Projects the zone coordinates into the map container every frame so the
- * markers stay glued to the face while it breathes or the user orbits it.
- * Plain DOM buttons keep the overlay accessible and avoid extra React roots.
+ * markers stay glued to the active sculpture while it breathes or the user
+ * orbits it. Markers on the far side of the head are hidden.
  */
 function MarkerProjector({
   markerRefs,
+  zones,
 }: {
   markerRefs: RefObject<Array<HTMLButtonElement | null>>;
+  zones: ReadonlyArray<ZonePoint>;
 }) {
   const point = useRef(new THREE.Vector3());
 
   useFrame((state) => {
     const elapsed = state.clock.getElapsedTime();
     const motion = idleMotionEnabled() ? 1 : 0;
-    const rotationY = Math.sin(elapsed * 0.36) * 0.075 * motion;
-    const offsetY = Math.sin(elapsed * 0.52) * 0.012 * motion;
+    const rotationY = Math.sin(elapsed * 0.36) * 0.06 * motion;
+    const offsetY = Math.sin(elapsed * 0.52) * 0.01 * motion;
 
-    FACE_ZONES.forEach((zone, index) => {
+    zones.forEach((zone, index) => {
       const marker = markerRefs.current[index];
       if (!marker) return;
 
-      point.current.set(zone.position[0], zone.position[1], zone.position[2]);
+      point.current.set(zone[0], zone[1], zone[2]);
       point.current.applyAxisAngle(Y_AXIS, rotationY);
       point.current.y += offsetY;
+
+      const normalX = point.current.x;
+      const normalZ = point.current.z;
+      const camX = state.camera.position.x - point.current.x;
+      const camZ = state.camera.position.z - point.current.z;
+      const normalLength = Math.hypot(normalX, normalZ) || 1;
+      const camLength = Math.hypot(camX, camZ) || 1;
+      const facing =
+        (normalX * camX + normalZ * camZ) / (normalLength * camLength);
+
       point.current.project(state.camera);
 
       const x = (point.current.x * 0.5 + 0.5) * state.size.width;
@@ -226,7 +362,8 @@ function MarkerProjector({
         point.current.z > -1 &&
         point.current.z < 1 &&
         Math.abs(point.current.x) < 1.1 &&
-        Math.abs(point.current.y) < 1.1;
+        Math.abs(point.current.y) < 1.1 &&
+        facing > 0.02;
 
       marker.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
       marker.style.visibility = visible ? "visible" : "hidden";
@@ -237,112 +374,32 @@ function MarkerProjector({
   return null;
 }
 
-function FaceSculpture() {
+function FaceSculpture({
+  gender,
+  onZones,
+}: {
+  gender: SculptGender;
+  onZones: (zones: ZonePoint[]) => void;
+}) {
+  const gltf = useGLTF(SCULPT_CONFIGS[gender].url);
+  const prepared = useMemo(() => prepareSculpt(gltf, gender), [gltf, gender]);
   const groupRef = useRef<THREE.Group>(null);
+
+  useEffect(() => {
+    onZones(prepared.zones);
+  }, [prepared.zones, onZones]);
 
   useFrame((state) => {
     if (!groupRef.current) return;
     const elapsed = state.clock.getElapsedTime();
     const motion = idleMotionEnabled() ? 1 : 0;
-    groupRef.current.rotation.y = Math.sin(elapsed * 0.36) * 0.075 * motion;
-    groupRef.current.position.y = Math.sin(elapsed * 0.52) * 0.012 * motion;
+    groupRef.current.rotation.y = Math.sin(elapsed * 0.36) * 0.06 * motion;
+    groupRef.current.position.y = Math.sin(elapsed * 0.52) * 0.01 * motion;
   });
 
   return (
     <group ref={groupRef}>
-      {/* Shoulders and neck */}
-      <mesh position={[0, -1.5, -0.06]} scale={[1.32, 0.42, 0.6]}>
-        <sphereGeometry args={[1, 48, 32]} />
-        <meshStandardMaterial color="#CDB8A3" roughness={0.88} />
-      </mesh>
-      <mesh position={[0, -1.08, -0.04]}>
-        <cylinderGeometry args={[0.34, 0.43, 0.95, 48]} />
-        <meshStandardMaterial color={SKIN_SHADE} roughness={0.82} />
-      </mesh>
-
-      {/* Head, jaw and cheeks */}
-      <mesh position={[0, 0.22, 0]} scale={[0.79, 1.0, 0.85]}>
-        <sphereGeometry args={[1, 64, 64]} />
-        <meshStandardMaterial color={SKIN} roughness={0.74} />
-      </mesh>
-      <mesh position={[0, -0.42, 0.08]} scale={[0.63, 0.6, 0.66]}>
-        <sphereGeometry args={[1, 48, 48]} />
-        <meshStandardMaterial color={SKIN} roughness={0.74} />
-      </mesh>
-      <mesh position={[-0.36, 0.04, 0.55]} scale={[0.26, 0.24, 0.23]}>
-        <sphereGeometry args={[1, 40, 40]} />
-        <meshStandardMaterial color={SKIN} roughness={0.76} />
-      </mesh>
-      <mesh position={[0.36, 0.04, 0.55]} scale={[0.26, 0.24, 0.23]}>
-        <sphereGeometry args={[1, 40, 40]} />
-        <meshStandardMaterial color={SKIN} roughness={0.76} />
-      </mesh>
-
-      {/* Ears */}
-      <mesh position={[-0.78, 0.22, -0.02]} scale={[0.11, 0.2, 0.15]}>
-        <sphereGeometry args={[1, 32, 32]} />
-        <meshStandardMaterial color={SKIN_SHADE} roughness={0.8} />
-      </mesh>
-      <mesh position={[0.78, 0.22, -0.02]} scale={[0.11, 0.2, 0.15]}>
-        <sphereGeometry args={[1, 32, 32]} />
-        <meshStandardMaterial color={SKIN_SHADE} roughness={0.8} />
-      </mesh>
-
-      {/* Brows and closed eyes */}
-      <mesh position={[-0.28, 0.49, 0.785]} rotation={[0.1, 0, 0.12]} scale={[0.2, 0.032, 0.04]}>
-        <sphereGeometry args={[1, 32, 24]} />
-        <meshStandardMaterial color={FEATURE} roughness={0.62} />
-      </mesh>
-      <mesh position={[0.28, 0.49, 0.785]} rotation={[-0.1, 0, -0.12]} scale={[0.2, 0.032, 0.04]}>
-        <sphereGeometry args={[1, 32, 24]} />
-        <meshStandardMaterial color={FEATURE} roughness={0.62} />
-      </mesh>
-      <mesh position={[-0.27, 0.345, 0.805]} rotation={[0, 0, 0.035]} scale={[0.15, 0.035, 0.035]}>
-        <sphereGeometry args={[1, 32, 24]} />
-        <meshStandardMaterial color="#5C483B" roughness={0.52} />
-      </mesh>
-      <mesh position={[0.27, 0.345, 0.805]} rotation={[0, 0, -0.035]} scale={[0.15, 0.035, 0.035]}>
-        <sphereGeometry args={[1, 32, 24]} />
-        <meshStandardMaterial color="#5C483B" roughness={0.52} />
-      </mesh>
-
-      {/* Nose */}
-      <mesh position={[0, 0.19, 0.855]}>
-        <capsuleGeometry args={[0.075, 0.38, 8, 24]} />
-        <meshStandardMaterial color={SKIN} roughness={0.72} />
-      </mesh>
-      <mesh position={[0, -0.045, 0.935]} scale={[0.12, 0.105, 0.14]}>
-        <sphereGeometry args={[1, 36, 36]} />
-        <meshStandardMaterial color={SKIN} roughness={0.72} />
-      </mesh>
-      <mesh position={[-0.092, -0.085, 0.9]} scale={[0.07, 0.05, 0.08]}>
-        <sphereGeometry args={[1, 28, 28]} />
-        <meshStandardMaterial color={SKIN} roughness={0.74} />
-      </mesh>
-      <mesh position={[0.092, -0.085, 0.9]} scale={[0.07, 0.05, 0.08]}>
-        <sphereGeometry args={[1, 28, 28]} />
-        <meshStandardMaterial color={SKIN} roughness={0.74} />
-      </mesh>
-
-      {/* Lips */}
-      <mesh position={[0, -0.275, 0.82]} rotation={[-0.08, 0, 0]} scale={[0.205, 0.05, 0.078]}>
-        <sphereGeometry args={[1, 36, 28]} />
-        <meshStandardMaterial color="#B57F70" roughness={0.55} />
-      </mesh>
-      <mesh position={[0, -0.34, 0.828]} scale={[0.19, 0.068, 0.082]}>
-        <sphereGeometry args={[1, 36, 28]} />
-        <meshStandardMaterial color="#B57F70" roughness={0.55} />
-      </mesh>
-
-      {/* Plinth */}
-      <mesh position={[0, -1.93, -0.03]}>
-        <cylinderGeometry args={[1.02, 1.18, 0.24, 64]} />
-        <meshStandardMaterial color="#E9E1D5" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, -2.085, -0.03]}>
-        <cylinderGeometry args={[1.2, 1.24, 0.07, 64]} />
-        <meshStandardMaterial color="#D9CFC2" roughness={0.92} />
-      </mesh>
+      <primitive object={prepared.object} />
     </group>
   );
 }
@@ -424,6 +481,7 @@ export default function FaceTreatment3D({
   patientName,
   className,
 }: FaceTreatment3DProps) {
+  const [sculptGender, setSculptGender] = useState<SculptGender>("female");
   const [selectedZoneId, setSelectedZoneId] = useState<FaceZoneId>("glabella");
   const selectedZone =
     FACE_ZONES.find((zone) => zone.id === selectedZoneId) ?? FACE_ZONES[1];
@@ -435,8 +493,19 @@ export default function FaceTreatment3D({
   const [lastLogged, setLastLogged] = useState<string | null>(null);
   const [entries, setEntries] = useState<TreatmentEntry[]>([]);
   const markerRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [zonePositions, setZonePositions] = useState<ZonePoint[]>([]);
 
   const activeMeta = modeMeta(mode);
+  const activeModel =
+    SCULPT_MODELS.find((item) => item.id === sculptGender) ?? SCULPT_MODELS[0];
+  const handleZones = useCallback((zones: ZonePoint[]) => {
+    setZonePositions(zones);
+  }, []);
+
+  useEffect(() => {
+    useGLTF.preload(SCULPT_CONFIGS.female.url);
+    useGLTF.preload(SCULPT_CONFIGS.male.url);
+  }, []);
 
   useEffect(() => {
     if (!patientId) return;
@@ -606,8 +675,51 @@ export default function FaceTreatment3D({
             </span>
           </div>
 
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-cream/40 px-5 py-3 sm:px-6">
+            <div>
+              <p className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-muted">
+                Anatomical model
+              </p>
+              <p className="mt-0.5 text-[0.6875rem] text-muted/80">
+                {activeModel.caption}
+              </p>
+            </div>
+            <div
+              role="group"
+              aria-label="3D sculpture model"
+              className="inline-flex items-center rounded-full border border-line bg-ivory p-0.5 shadow-[inset_0_1px_2px_rgba(30,28,26,0.04)]"
+            >
+              {SCULPT_MODELS.map((item) => {
+                const active = item.id === sculptGender;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      if (item.id === sculptGender) return;
+                      setSculptGender(item.id);
+                      setZonePositions([]);
+                    }}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.6875rem] font-semibold tracking-[0.01em]",
+                      active
+                        ? "bg-ink text-cream shadow-[0_10px_22px_-16px_rgba(30,28,26,0.75)]"
+                        : "text-muted hover:text-ink",
+                    )}
+                  >
+                    <span aria-hidden="true" className="text-sm leading-none">
+                      {item.symbol}
+                    </span>
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div
-            className="relative isolate h-[440px] w-full overflow-hidden sm:h-[520px] xl:h-[560px]"
+            className="relative isolate h-[460px] w-full overflow-hidden sm:h-[540px] xl:h-[580px]"
             style={{
               background:
                 "radial-gradient(circle at 50% 38%, #FAF8F5 0%, #EFEBE3 52%, #E7E1D8 100%)",
@@ -616,7 +728,7 @@ export default function FaceTreatment3D({
             <SceneBoundary>
               <Canvas
                 dpr={[1, 1.75]}
-                camera={{ position: [0, 0.25, 6.1], fov: 36, near: 0.1, far: 40 }}
+                camera={{ position: [0, 0, 5.5], fov: 34, near: 0.1, far: 40 }}
                 gl={{
                   antialias: true,
                   alpha: true,
@@ -624,38 +736,52 @@ export default function FaceTreatment3D({
                 }}
                 style={{ width: "100%", height: "100%" }}
               >
-                <ambientLight intensity={0.85} color="#FFF6EB" />
+                <hemisphereLight args={["#FFF7EC", "#B8A592", 0.75]} />
                 <directionalLight
-                  position={[3.4, 4.4, 5]}
-                  intensity={2.5}
-                  color="#FFF4E6"
+                  position={[3.2, 4.2, 5.2]}
+                  intensity={2.05}
+                  color="#FFF1DF"
                 />
                 <directionalLight
-                  position={[-4, 2, 3]}
-                  intensity={0.85}
-                  color="#E8DCD0"
+                  position={[-4.2, 1.6, 2.8]}
+                  intensity={0.55}
+                  color="#E9DDD2"
                 />
-                <pointLight position={[2.5, -1.5, 3]} intensity={10} color="#FFE8D2" />
-                <FaceSculpture />
-                <MarkerProjector markerRefs={markerRefs} />
+                <directionalLight
+                  position={[-2.4, 2.6, -4.4]}
+                  intensity={1.0}
+                  color="#FFE4C8"
+                />
+                <pointLight
+                  position={[2.6, -0.4, -3.2]}
+                  intensity={4.5}
+                  color="#E8C8AE"
+                />
+                <Suspense fallback={null}>
+                  <FaceSculpture gender={sculptGender} onZones={handleZones} />
+                </Suspense>
+                <MarkerProjector
+                  markerRefs={markerRefs}
+                  zones={zonePositions}
+                />
                 <ContactShadows
-                  position={[0, -2.14, 0]}
-                  opacity={0.34}
-                  scale={5.5}
-                  blur={2.8}
-                  far={4.5}
+                  position={[0, -1.905, 0]}
+                  opacity={0.32}
+                  scale={4.6}
+                  blur={2.6}
+                  far={4.4}
                   color="#5b4a3a"
                 />
                 <OrbitControls
                   makeDefault
-                  target={[0, -0.22, 0]}
+                  target={[0, -0.36, 0]}
                   enablePan={false}
                   enableZoom={false}
+                  enableDamping
+                  dampingFactor={0.08}
                   rotateSpeed={0.55}
-                  minPolarAngle={Math.PI / 2 - 0.42}
-                  maxPolarAngle={Math.PI / 2 + 0.14}
-                  minAzimuthAngle={-0.85}
-                  maxAzimuthAngle={0.85}
+                  minPolarAngle={Math.PI / 2 - 0.36}
+                  maxPolarAngle={Math.PI / 2 + 0.12}
                 />
               </Canvas>
             </SceneBoundary>
@@ -676,7 +802,7 @@ export default function FaceTreatment3D({
 
             <div className="pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2 rounded-full border border-ink/8 bg-ivory/80 px-3 py-1.5 text-[0.625rem] font-medium text-muted backdrop-blur-md">
               <RotateCcw size={11} strokeWidth={1.9} />
-              Drag to rotate · click a marker
+              Drag for 360° · click a marker
             </div>
             <div className="pointer-events-none absolute right-4 top-4 z-20 rounded-full border border-ink/8 bg-ink px-3 py-1.5 text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-cream">
               {selectedZone.index} · {selectedZone.label}
