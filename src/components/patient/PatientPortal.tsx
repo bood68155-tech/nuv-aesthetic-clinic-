@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -24,6 +24,7 @@ import {
   getTreatment,
   preTreatmentChecklists,
   type Patient,
+  type SessionPackage,
 } from "@/data/mockClinicData";
 import {
   cn,
@@ -41,13 +42,36 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
   const nextTreatment = getTreatment(patient.nextVisit.treatmentId);
   const nextDoctor =
     getDoctor(patient.nextVisit.doctorId) ?? doctor ?? undefined;
-  const patientPackages = useMemo(
-    () =>
-      SESSION_PACKAGES.filter((item) => item.patientId === patient.id).map(
-        (item) => ({ ...item }),
-      ),
-    [patient.id],
+  const [patientPackages, setPatientPackages] = useState<SessionPackage[]>(() =>
+    SESSION_PACKAGES.filter((item) => item.patientId === patient.id).map(
+      (item) => ({ ...item }),
+    ),
   );
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    void (async () => {
+      try {
+        const response = await fetch("/api/clinic", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+          sessionPackages?: SessionPackage[];
+        };
+        if (!Array.isArray(data.sessionPackages)) return;
+        setPatientPackages(
+          data.sessionPackages.filter((item) => item.patientId === patient.id),
+        );
+      } catch {
+        // Keep the mock packages already in state as a safe fallback.
+      }
+    })();
+
+    return () => controller.abort();
+  }, [patient.id]);
   const remainingSessions = patientPackages.reduce(
     (total, item) =>
       total + Math.max(0, item.sessionsTotal - item.sessionsUsed),

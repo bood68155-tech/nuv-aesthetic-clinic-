@@ -227,7 +227,6 @@ export default function SmartBookingModal({
   const dialogRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
-  const submitTimerRef = useRef<number | null>(null);
 
   const treatment = getTreatment(treatmentId) ?? TREATMENTS[0];
   const eligibleDoctors = useMemo(
@@ -297,23 +296,11 @@ export default function SmartBookingModal({
     };
   }, [open]);
 
-  useEffect(() => {
-    return () => {
-      if (submitTimerRef.current !== null) {
-        window.clearTimeout(submitTimerRef.current);
-      }
-    };
-  }, []);
-
   const scrollBodyToTop = useCallback(() => {
     bodyRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   const handleClose = useCallback(() => {
-    if (submitTimerRef.current !== null) {
-      window.clearTimeout(submitTimerRef.current);
-      submitTimerRef.current = null;
-    }
     onClose();
   }, [onClose]);
 
@@ -347,7 +334,7 @@ export default function SmartBookingModal({
     scrollBodyToTop();
   };
 
-  const handleConfirm = (event?: FormEvent) => {
+  const handleConfirm = async (event?: FormEvent) => {
     event?.preventDefault();
     if (submitting) return;
 
@@ -371,25 +358,55 @@ export default function SmartBookingModal({
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0 || !selectedTime) return;
 
-    const nextReference = `NUV-${Math.random()
+    const fallbackReference = `NUV-${Math.random()
       .toString(36)
       .slice(2, 7)
       .toUpperCase()}`;
+    let confirmationReference = fallbackReference;
 
     setSubmitting(true);
-    submitTimerRef.current = window.setTimeout(() => {
-      setReference(nextReference);
-      setSubmitting(false);
-      setStep("confirmed");
-      scrollBodyToTop();
-      onConfirmed?.({
-        reference: nextReference,
-        treatmentId: treatment.id,
-        doctorId: doctor.id,
-        dateLabel: selectedDay?.fullDate ?? "",
-        time: selectedTime,
+    try {
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patientName: fullName.trim(),
+          patientEmail: email.trim(),
+          patientPhone: phone.trim(),
+          treatmentId: treatment.id,
+          doctorId: doctor.id,
+          appointmentDate: selectedDay?.key ?? "",
+          appointmentTime: selectedTime,
+          durationMinutes: treatment.durationMinutes,
+          notes: notes.trim(),
+        }),
       });
-    }, 650);
+      if (response.ok) {
+        const data = (await response.json()) as {
+          booking?: { reference?: string };
+        };
+        if (data.booking?.reference) {
+          confirmationReference = data.booking.reference;
+        }
+      }
+    } catch {
+      // Keep the booking usable even when the API or database is unavailable.
+    }
+
+    // Allow the confirming state to remain readable for a short moment.
+    await new Promise((resolve) => window.setTimeout(resolve, 350));
+
+    setReference(confirmationReference);
+    setSubmitting(false);
+    setStep("confirmed");
+    scrollBodyToTop();
+    onConfirmed?.({
+      reference: confirmationReference,
+      treatmentId: treatment.id,
+      doctorId: doctor.id,
+      dateLabel: selectedDay?.fullDate ?? "",
+      time: selectedTime,
+    });
   };
 
   const handleAddToCalendar = () => {

@@ -135,13 +135,27 @@ export default function ConsentSignature({
       }
       setError(null);
       onSignedChange?.(true);
+      void fetch("/api/consents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patientId,
+          patientName,
+          treatmentName,
+          doctorName,
+          signatureDataUrl: dataUrl,
+          signedAt: record.signedAt,
+        }),
+      }).catch(() => undefined);
     } catch {
       setError("We could not capture your signature. Please clear and try again.");
     }
   }, [
     consented,
+    doctorName,
     hasInk,
     onSignedChange,
+    patientId,
     patientName,
     storageKey,
     treatmentName,

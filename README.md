@@ -34,8 +34,12 @@ The design follows a calm Swiss-editorial direction: warm cream backgrounds, san
   - Interactive pre-visit checklist
   - Digital informed consent with `react-signature-canvas`, Clear and Save actions, instant confirmation and local persistence
   - Interactive Before & After slider for the patient's illustrative case
+- **Neon Postgres data layer**
+  - Eight tables: `patients`, `doctors`, `treatments`, `session_packages`, `appointments`, `inventory_stock`, `treatment_logs_3d` and `consent_signatures`
+  - REST API routes read and write through `process.env.DATABASE_URL`, with safe fallback to the local mock data when the variable is missing
 - **Demo data** in `src/data/mockClinicData.ts`
   - 6 patients, 3 doctors, 4 treatments, 7 appointments, 9 session packages, 9 stock items, 6 before/after cases, 6 FAQs and treatment-specific pre-care checklists
+  - The seed script loads the same clinic records into Neon, plus initial 3D treatment logs and consent signatures
 
 ---
 
@@ -50,6 +54,7 @@ The design follows a calm Swiss-editorial direction: warm cream backgrounds, san
 | 3D | Three.js, `@react-three/fiber`, `@react-three/drei` |
 | Comparison | `react-before-after-slider-component` with a loading skeleton, error boundary and native-range fallback |
 | E-signature | `react-signature-canvas` |
+| Database | Neon Postgres via `@neondatabase/serverless` |
 | Icons | `lucide-react` |
 
 ---
@@ -60,10 +65,15 @@ Requires Node.js 20.9+ (developed on Node 24) and npm.
 
 ```bash
 npm install
+cp .env.example .env.local   # add your Neon DATABASE_URL to .env.local
+npm run db:setup             # create the 8 tables and seed clinic data
+npm run db:check             # verify tables and row counts
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+`.env.local` is ignored by Git and must never be committed. If `DATABASE_URL` is missing, the app still runs with the local mock data.
 
 ### Scripts
 
@@ -73,6 +83,8 @@ npm run build      # production build
 npm run start      # serve the production build
 npm run lint       # ESLint (Next.js core-web-vitals + TypeScript)
 npm run typecheck  # tsc --noEmit
+npm run db:setup   # create Neon tables and seed initial clinic data
+npm run db:check   # verify the 8 tables and print row counts
 ```
 
 ---
@@ -92,6 +104,20 @@ npm run typecheck  # tsc --noEmit
 
 Any other `/patient/[id]` returns the on-brand not-found page.
 
+### API routes
+
+| Route | Methods | Purpose |
+| --- | --- | --- |
+| `/api/clinic` | `GET` | Read doctors, treatments, patients, packages, appointments and stock |
+| `/api/bookings` | `POST` | Save a new consultation booking |
+| `/api/packages/[id]/log-session` | `POST` | Add one used session to a package |
+| `/api/stock/[id]` | `PATCH` | Change stock quantity by a whole-number delta |
+| `/api/treatment-logs` | `GET`, `POST` | Read and save 3D treatment log entries |
+| `/api/treatment-logs/[id]` | `DELETE` | Remove a 3D treatment log entry |
+| `/api/consents` | `GET`, `POST` | Read and save signed consent records |
+
+GET routes fall back to the mock snapshot when `DATABASE_URL` is missing. Write routes return `503` with `fallback: true`; the interface keeps working locally.
+
 ---
 
 ## Project structure
@@ -105,7 +131,8 @@ src/
 │  ├─ not-found.tsx                # On-brand 404
 │  ├─ page.tsx                     # Editorial landing page
 │  ├─ demo/page.tsx                # Workspace route
-│  └─ patient/[id]/page.tsx        # Dynamic patient portal route
+│  ├─ patient/[id]/page.tsx        # Dynamic patient portal route
+│  └─ api/                         # Clinic, booking, package, stock, 3D log and consent routes
 ├─ components/
 │  ├─ 3d/FaceTreatment3D.tsx       # R3F facial map + treatment logging
 │  ├─ booking/SmartBookingModal.tsx
@@ -115,8 +142,15 @@ src/
 │  │  └─ PackagesAndStock.tsx      # Session tracker + inventory
 │  ├─ demo/Workspace.tsx           # Demo gate + workspace dashboard
 │  └─ patient/PatientPortal.tsx    # Patient care portal experience
-├─ data/mockClinicData.ts          # Typed demo data
-└─ lib/format.ts                   # Currency, date, booking-day and class helpers
+├─ data/mockClinicData.ts          # Typed demo data and safe fallback
+└─ lib/
+   ├─ db.ts                        # Shared Neon pool via DATABASE_URL
+   ├─ clinicRepository.ts          # SQL reads, writes and row mappers
+   └─ format.ts                    # Currency, date, booking-day and class helpers
+scripts/
+├─ schema.sql                      # 8-table Neon Postgres schema
+├─ setup-db.mjs                    # Idempotent table creation and seed
+└─ check-db.mjs                    # Table existence and row-count check
 public/images/                     # Self-hosted clinic imagery and comparison pairs
 ```
 
@@ -124,9 +158,10 @@ public/images/                     # Self-hosted clinic imagery and comparison p
 
 ## Demo notes & data behaviour
 
-- **Everything is client-side demo data.** There is no database, authentication or real appointment scheduling. Bookings and workspace edits reset on reload (with one exception below).
-- **Consent signatures** are saved to `localStorage` under `nuv-consent-<patientId>` so the signed state survives reloads in the same browser. Use “Sign again” to clear it.
-- **Workspace session logs** (packages and stock) update live across the workspace for the current mounted session.
+- **Database-backed when configured.** With `DATABASE_URL` set, the API routes read and write the eight Neon tables. The workspace loads packages and stock from Neon, patient portals load package data from Neon, and bookings, package session logs, stock changes, 3D treatment logs and consent signatures are saved to Neon.
+- **Safe fallback.** If `DATABASE_URL` is missing or unreachable, reads return the local mock data and writes keep working in local UI state only. No database credential is stored in the repository.
+- **Consent signatures** are saved to Neon when connected and also to `localStorage` under `nuv-consent-<patientId>` so the signed state survives reloads in the same browser. Use “Sign again” to clear the local signed state.
+- **Workspace session logs** (packages and stock) update live across the workspace and persist to Neon when connected.
 - **3D model** is a stylised, code-built bust for interface demonstration only. It is not a medical device, diagnosis or treatment-planning tool.
 - **Before/after images** are illustrative demo imagery: each “before” and “after” pair is styled from the same portrait. They are not real patient outcomes. Individual results vary.
 - Clinic name, address, phone, email, prices, staff, patients and all records are fictional demo content.
@@ -150,7 +185,7 @@ git commit -m "Update NUV Aesthetics"
 git push -u origin main
 ```
 
-No environment variables are required. The project can be deployed directly to Vercel or any platform that supports Next.js 16.
+Set `DATABASE_URL` as an environment variable in your hosting platform (for example Vercel). Never commit `.env.local`. The project can be deployed to Vercel or any platform that supports Next.js 16.
 
 ---
 

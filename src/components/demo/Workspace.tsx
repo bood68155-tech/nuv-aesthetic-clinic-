@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -372,6 +372,35 @@ function Dashboard({
   const [stock, setStock] = useState<StockItem[]>(() =>
     STOCK_ITEMS.map((item) => ({ ...item })),
   );
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    void (async () => {
+      try {
+        const response = await fetch("/api/clinic", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+          source?: string;
+          sessionPackages?: SessionPackage[];
+          stockItems?: StockItem[];
+        };
+        if (Array.isArray(data.sessionPackages)) {
+          setPackages(data.sessionPackages);
+        }
+        if (Array.isArray(data.stockItems)) {
+          setStock(data.stockItems);
+        }
+      } catch {
+        // The mock data already in state remains usable as a safe fallback.
+      }
+    })();
+
+    return () => controller.abort();
+  }, []);
   const [patientQuery, setPatientQuery] = useState("");
   const [scheduleDoctor, setScheduleDoctor] = useState<"all" | DoctorId>("all");
   const [studioPatientId, setStudioPatientId] = useState<PatientId>("nuv-1044");
@@ -1132,8 +1161,8 @@ function Dashboard({
               </h1>
               <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted">
                 Log a completed session in one click and keep a close eye on
-                vials, injectables and skincare. Changes you make here stay for
-                this demo session.
+                vials, injectables and skincare. Changes you make here are saved
+                to the clinic database when it is connected.
               </p>
               <div className="mt-7">
                 <PackagesAndStock
@@ -1203,14 +1232,16 @@ function Dashboard({
               <div className="mt-5">
                 <FaceTreatment3D
                   key={studioPatient.id}
+                  patientId={studioPatient.id}
                   patientName={studioPatient.name}
                 />
               </div>
 
               <p className="mt-4 max-w-3xl text-xs leading-relaxed text-muted">
                 Demo 3D model for interface demonstration only — not a medical
-                device or diagnostic tool. Doses, zones and notes are not saved
-                to a patient record and must not be used for treatment planning.
+                device or diagnostic tool. Doses, zones and notes are saved to
+                the clinic database when it is connected, and must not be used
+                for treatment planning.
               </p>
             </div>
           ) : null}

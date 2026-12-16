@@ -4,6 +4,7 @@ import {
   Component,
   type ReactNode,
   type RefObject,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -386,12 +387,40 @@ class SceneBoundary extends Component<
 
 /* --------------------------- Main component --------------------------- */
 
+interface ApiTreatmentEntry {
+  id: string;
+  zoneId: string;
+  zoneLabel: string;
+  zoneIndex: string;
+  mode: string;
+  dose: number;
+  unit: string;
+  notes: string;
+  time: string;
+}
+
+function mapApiEntry(entry: ApiTreatmentEntry): TreatmentEntry {
+  return {
+    id: entry.id,
+    zoneId: entry.zoneId as FaceZoneId,
+    zoneLabel: entry.zoneLabel,
+    zoneIndex: entry.zoneIndex,
+    mode: entry.mode as TreatmentMode,
+    dose: entry.dose,
+    unit: entry.unit,
+    notes: entry.notes,
+    time: entry.time,
+  };
+}
+
 export interface FaceTreatment3DProps {
+  patientId?: string;
   patientName?: string;
   className?: string;
 }
 
 export default function FaceTreatment3D({
+  patientId,
   patientName,
   className,
 }: FaceTreatment3DProps) {
@@ -408,6 +437,30 @@ export default function FaceTreatment3D({
   const markerRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const activeMeta = modeMeta(mode);
+
+  useEffect(() => {
+    if (!patientId) return;
+    const controller = new AbortController();
+
+    void (async () => {
+      try {
+        const response = await fetch(
+          `/api/treatment-logs?patientId=${encodeURIComponent(patientId)}`,
+          { signal: controller.signal },
+        );
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+          entries?: ApiTreatmentEntry[];
+        };
+        if (!Array.isArray(data.entries)) return;
+        setEntries(data.entries.map(mapApiEntry));
+      } catch {
+        // Keep the local session log when the API or database is unavailable.
+      }
+    })();
+
+    return () => controller.abort();
+  }, [patientId]);
 
   const handleSelectZone = (id: FaceZoneId) => {
     const zone = FACE_ZONES.find((item) => item.id === id);
@@ -472,16 +525,62 @@ export default function FaceTreatment3D({
     setLastLogged(
       `${selectedZone.label} ${mode.toLowerCase()} logged — ${formatDose(parsed)} ${activeMeta.unit}.`,
     );
+
+    if (patientId) {
+      void (async () => {
+        try {
+          const response = await fetch("/api/treatment-logs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              patientId,
+              zoneId: selectedZone.id,
+              zoneLabel: selectedZone.label,
+              zoneIndex: selectedZone.index,
+              mode,
+              dose: parsed,
+              notes: entry.notes,
+            }),
+          });
+          if (!response.ok) return;
+          const data = (await response.json()) as {
+            entry?: ApiTreatmentEntry;
+          };
+          if (!data.entry) return;
+          const saved = mapApiEntry(data.entry);
+          setEntries((current) =>
+            current.map((item) => (item.id === entry.id ? saved : item)),
+          );
+        } catch {
+          // The optimistic entry stays visible if the API is unavailable.
+        }
+      })();
+    }
   };
 
   const handleRemove = (id: string) => {
     setEntries((current) => current.filter((entry) => entry.id !== id));
     setLastLogged(null);
+    if (patientId) {
+      void fetch(`/api/treatment-logs/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      }).catch(() => undefined);
+    }
   };
 
   const handleClearLog = () => {
+    const ids = entries.map((entry) => entry.id);
     setEntries([]);
     setLastLogged(null);
+    if (patientId) {
+      void Promise.all(
+        ids.map((id) =>
+          fetch(`/api/treatment-logs/${encodeURIComponent(id)}`, {
+            method: "DELETE",
+          }).catch(() => undefined),
+        ),
+      );
+    }
   };
 
   return (

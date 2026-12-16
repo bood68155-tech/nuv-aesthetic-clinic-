@@ -164,6 +164,9 @@ export default function PackagesAndStock({
         ? `Final session logged for ${patient?.name ?? "patient"} — ${pkg.treatmentName} complete.`
         : `Session logged for ${patient?.name ?? "patient"} — ${pkg.sessionsTotal - nextUsed} remaining on ${pkg.treatmentName}.`,
     );
+    void fetch(`/api/packages/${encodeURIComponent(pkg.id)}/log-session`, {
+      method: "POST",
+    }).catch(() => undefined);
   };
 
   const adjustStock = (item: StockItem, delta: number) => {
@@ -177,6 +180,11 @@ export default function PackagesAndStock({
     setNotice(
       `${item.name} (${item.brand}) updated to ${nextQuantity} ${item.unit}${nextQuantity === 1 ? "" : "s"}.`,
     );
+    void fetch(`/api/stock/${encodeURIComponent(item.id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ delta }),
+    }).catch(() => undefined);
   };
 
   return (
