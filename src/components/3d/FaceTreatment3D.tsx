@@ -303,7 +303,7 @@ function prepareSculpt(
         envMapIntensity: 0.8,
       });
       geometry = child.geometry as THREE.BufferGeometry;
-    } else if (child.name === "Hair") {
+    } else if (child.name.startsWith("Hair")) {
       // Alpha-to-coverage feathers the strand cut-outs with MSAA, so the
       // hairline reads soft and natural instead of a jagged mask edge.
       material.alphaTest = 0.35;
