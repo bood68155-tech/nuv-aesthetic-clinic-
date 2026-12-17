@@ -165,14 +165,14 @@ const SCULPT_CONFIGS: Record<SculptGender, SculptModelConfig> = {
     scale: MODEL_SCALE,
     offsetY: MODEL_OFFSET_Y,
     anchors: [
-      { x: 0, y: 0.39 },
-      { x: 0, y: 0.32 },
-      { x: -0.25, y: 0.24 },
-      { x: 0.21, y: 0.1 },
-      { x: 0.15, y: -0.055 },
-      { x: 0, y: -0.135 },
-      { x: 0.27, y: -0.21 },
-      { x: 0, y: -0.255 },
+      { x: 0, y: 0.496 },
+      { x: 0, y: 0.323 },
+      { x: -0.249, y: 0.242 },
+      { x: 0.18, y: 0.115 },
+      { x: 0.11, y: -0.053 },
+      { x: 0, y: -0.138 },
+      { x: 0.173, y: -0.199 },
+      { x: 0, y: -0.231 },
     ],
   },
   male: {
@@ -180,14 +180,14 @@ const SCULPT_CONFIGS: Record<SculptGender, SculptModelConfig> = {
     scale: MODEL_SCALE,
     offsetY: MODEL_OFFSET_Y,
     anchors: [
-      { x: 0, y: 0.54 },
-      { x: 0, y: 0.43 },
-      { x: -0.22, y: 0.37 },
-      { x: 0.22, y: 0.255 },
-      { x: 0.15, y: 0.1 },
-      { x: 0, y: 0.13 },
-      { x: 0.24, y: 0.02 },
-      { x: 0, y: -0.055 },
+      { x: 0, y: 0.586 },
+      { x: 0, y: 0.442 },
+      { x: -0.225, y: 0.411 },
+      { x: 0.141, y: 0.255 },
+      { x: 0.085, y: 0.124 },
+      { x: 0, y: 0.059 },
+      { x: 0.144, y: -0.022 },
+      { x: 0, y: -0.05 },
     ],
   },
 };
@@ -234,21 +234,25 @@ function prepareSculpt(
   const object = gltf.scene.clone(true);
 
   const alabaster = new THREE.MeshPhysicalMaterial({
-    color: "#F1EAE0",
-    roughness: 0.62,
+    color: "#F2ECE3",
+    roughness: 0.5,
     metalness: 0,
-    clearcoat: 0.12,
-    clearcoatRoughness: 0.55,
-    sheen: 0.32,
-    sheenRoughness: 0.78,
-    sheenColor: new THREE.Color("#FFF6EA"),
+    clearcoat: 0.2,
+    clearcoatRoughness: 0.45,
+    sheen: 0.45,
+    sheenRoughness: 0.82,
+    sheenColor: new THREE.Color("#FFF3E4"),
   });
 
   let geometry: THREE.BufferGeometry | null = null;
   object.traverse((child) => {
     if (child instanceof THREE.Mesh) {
       child.material = alabaster;
-      child.geometry?.computeVertexNormals();
+      // The bust meshes ship with welded, continuous vertex normals.
+      // Recomputing them here would break shading across UV seams.
+      if (!child.geometry?.attributes.normal) {
+        child.geometry?.computeVertexNormals();
+      }
       if (!geometry) geometry = child.geometry as THREE.BufferGeometry;
     }
   });
@@ -735,28 +739,32 @@ export default function FaceTreatment3D({
                   alpha: true,
                   powerPreference: "high-performance",
                 }}
+                onCreated={({ gl }) => {
+                  gl.toneMapping = THREE.ACESFilmicToneMapping;
+                  gl.toneMappingExposure = 1.04;
+                }}
                 style={{ width: "100%", height: "100%" }}
               >
-                <hemisphereLight args={["#FFF7EC", "#B8A592", 0.75]} />
+                <hemisphereLight args={["#FFF8EE", "#BBA893", 0.82]} />
                 <directionalLight
-                  position={[3.2, 4.2, 5.2]}
-                  intensity={2.05}
-                  color="#FFF1DF"
+                  position={[3.4, 4.4, 5.4]}
+                  intensity={2.3}
+                  color="#FFF2E2"
                 />
                 <directionalLight
-                  position={[-4.2, 1.6, 2.8]}
-                  intensity={0.55}
-                  color="#E9DDD2"
+                  position={[-4.4, 1.4, 3.0]}
+                  intensity={0.68}
+                  color="#EADFD4"
                 />
                 <directionalLight
-                  position={[-2.4, 2.6, -4.4]}
-                  intensity={1.0}
-                  color="#FFE4C8"
+                  position={[-2.6, 2.8, -4.6]}
+                  intensity={1.15}
+                  color="#FFE6CC"
                 />
                 <pointLight
-                  position={[2.6, -0.4, -3.2]}
-                  intensity={4.5}
-                  color="#E8C8AE"
+                  position={[2.4, -0.2, -3.4]}
+                  intensity={4.0}
+                  color="#E9CDB4"
                 />
                 <Suspense fallback={null}>
                   <FaceSculpture gender={sculptGender} onZones={handleZones} />
