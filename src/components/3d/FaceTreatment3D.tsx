@@ -12,7 +12,12 @@ import {
   useState,
 } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
+import {
+  Environment,
+  Lightformer,
+  OrbitControls,
+  useGLTF,
+} from "@react-three/drei";
 import * as THREE from "three";
 import {
   Check,
@@ -139,60 +144,68 @@ const SCULPT_MODELS: ReadonlyArray<{
     id: "female",
     symbol: "♀",
     label: "Female Model",
-    caption: "Sculpted alabaster bust",
+    caption: "Realistic portrait · blonde, hair tied back",
   },
   {
     id: "male",
     symbol: "♂",
     label: "Male Model",
-    caption: "Classical portrait bust",
+    caption: "Realistic portrait · blond, short hair",
   },
 ];
 
-const MODEL_SCALE = 1.62;
-const MODEL_OFFSET_Y = -0.36;
+/**
+ * Both busts are normalised to the same crown-to-chin head height and the
+ * same crown line, so the faces read at an identical size when toggling and
+ * the 01–08 markers land in the same part of the frame.
+ */
+const HEAD_HEIGHT = 1.75;
+const CROWN_Y = 1.22;
+const ORBIT_TARGET_Y = -0.26;
 
 interface SculptModelConfig {
   url: string;
-  scale: number;
-  offsetY: number;
+  /** Lowest point of the chin in model space (front profile). */
+  chinY: number;
+  /** Zone anchors in model space (x, y on the face; z is ray-probed). */
   anchors: ReadonlyArray<{ x: number; y: number }>;
 }
 
+// Anchors are measured on each bust in model space (metres): the eye centres,
+// the front profile (glabella, nose, lips, menton) and lateral landmarks.
 const SCULPT_CONFIGS: Record<SculptGender, SculptModelConfig> = {
   female: {
     url: "/models/female-bust.glb",
-    scale: MODEL_SCALE,
-    offsetY: MODEL_OFFSET_Y,
+    chinY: 1.5826,
     anchors: [
-      { x: 0, y: 0.496 },
-      { x: 0, y: 0.323 },
-      { x: -0.249, y: 0.242 },
-      { x: 0.18, y: 0.115 },
-      { x: 0.11, y: -0.053 },
-      { x: 0, y: -0.138 },
-      { x: 0.173, y: -0.199 },
-      { x: 0, y: -0.231 },
+      { x: 0, y: 1.7364 }, // 01 forehead
+      { x: 0, y: 1.7056 }, // 02 glabella · between the brows
+      { x: -0.057, y: 1.6906 }, // 03 periorbital · lateral canthus
+      { x: 0.045, y: 1.6646 }, // 04 mid-face · malar
+      { x: 0.028, y: 1.6366 }, // 05 nasolabial fold
+      { x: 0, y: 1.6286 }, // 06 lips
+      { x: 0.052, y: 1.6046 }, // 07 jawline
+      { x: 0, y: 1.5866 }, // 08 chin
     ],
   },
   male: {
     url: "/models/male-bust.glb",
-    scale: MODEL_SCALE,
-    offsetY: MODEL_OFFSET_Y,
+    chinY: 1.7636,
     anchors: [
-      { x: 0, y: 0.586 },
-      { x: 0, y: 0.442 },
-      { x: -0.225, y: 0.411 },
-      { x: 0.141, y: 0.255 },
-      { x: 0.085, y: 0.124 },
-      { x: 0, y: 0.059 },
-      { x: 0.144, y: -0.022 },
-      { x: 0, y: -0.05 },
+      { x: 0, y: 1.9425 },
+      { x: 0, y: 1.9066 },
+      { x: -0.0587, y: 1.8916 },
+      { x: 0.0467, y: 1.8656 },
+      { x: 0.028, y: 1.8266 },
+      { x: 0, y: 1.8176 },
+      { x: 0.055, y: 1.7856 },
+      { x: 0, y: 1.7796 },
     ],
   },
 };
 
-type ZonePoint = [number, number, number];
+/** Zone position (x, y, z) followed by the outward surface normal (nx, ny, nz). */
+type ZonePoint = [number, number, number, number, number, number];
 
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const RAY_DOWN = new THREE.Vector3(0, 0, -1);
@@ -217,13 +230,41 @@ function probeGeometry(geometry: THREE.BufferGeometry) {
     surfaceOrigin.set(x, y, 4);
     surfaceRay.set(surfaceOrigin, RAY_DOWN);
     const hit = surfaceRay.intersectObject(probeMesh, false)[0];
-    return hit ? hit.point.z : 0.45;
+    const normal = hit?.face?.normal ?? new THREE.Vector3(0, 0, 1);
+    return { z: hit ? hit.point.z : 0, normal };
   };
 }
 
 interface PreparedSculpt {
   object: THREE.Object3D;
+  materials: THREE.Material[];
   zones: ZonePoint[];
+}
+
+/**
+ * Horizontal centre (x, z) of the skull, measured on a thin slice through the
+ * upper head. Using the skull rather than the bounding box keeps the face on
+ * the orbit axis even when a ponytail or the shoulders extend the bounds.
+ */
+function skullCentre(geometry: THREE.BufferGeometry, crownY: number, chinY: number) {
+  const position = geometry.attributes.position;
+  const sliceY = crownY - (crownY - chinY) * 0.35;
+  const tolerance = (crownY - chinY) * 0.03;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (let i = 0; i < position.count; i += 1) {
+    if (Math.abs(position.getY(i) - sliceY) > tolerance) continue;
+    const x = position.getX(i);
+    const z = position.getZ(i);
+    minX = Math.min(minX, x);
+    maxX = Math.max(maxX, x);
+    minZ = Math.min(minZ, z);
+    maxZ = Math.max(maxZ, z);
+  }
+  if (!Number.isFinite(minX)) return { x: 0, z: 0 };
+  return { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2 };
 }
 
 function prepareSculpt(
@@ -232,47 +273,92 @@ function prepareSculpt(
 ): PreparedSculpt {
   const config = SCULPT_CONFIGS[gender];
   const object = gltf.scene.clone(true);
-
-  const alabaster = new THREE.MeshPhysicalMaterial({
-    color: "#F2ECE3",
-    roughness: 0.5,
-    metalness: 0,
-    clearcoat: 0.2,
-    clearcoatRoughness: 0.45,
-    sheen: 0.45,
-    sheenRoughness: 0.82,
-    sheenColor: new THREE.Color("#FFF3E4"),
-  });
+  const materials: THREE.Material[] = [];
 
   let geometry: THREE.BufferGeometry | null = null;
   object.traverse((child) => {
-    if (child instanceof THREE.Mesh) {
-      child.material = alabaster;
-      // The bust meshes ship with welded, continuous vertex normals.
-      // Recomputing them here would break shading across UV seams.
-      if (!child.geometry?.attributes.normal) {
-        child.geometry?.computeVertexNormals();
-      }
-      if (!geometry) geometry = child.geometry as THREE.BufferGeometry;
+    if (!(child instanceof THREE.Mesh)) return;
+    child.castShadow = false;
+    child.receiveShadow = false;
+    // Clone so the per-model tuning never leaks into the shared GLTF cache.
+    const source = child.material as THREE.MeshStandardMaterial;
+    let material: THREE.MeshStandardMaterial = source.clone();
+    material.envMapIntensity = 0.85;
+    if (child.name === "Bust") {
+      // Skin: a soft peach-fuzz sheen and a faint oily clearcoat on top of
+      // the albedo + pore normal map — reads as skin, never as plastic.
+      material.dispose();
+      material = new THREE.MeshPhysicalMaterial({
+        map: source.map,
+        normalMap: source.normalMap,
+        normalScale: new THREE.Vector2(0.6, 0.6),
+        roughness: 0.52,
+        metalness: 0,
+        sheen: 0.4,
+        sheenRoughness: 0.55,
+        sheenColor: new THREE.Color("#FFD8C6"),
+        specularIntensity: 0.42,
+        clearcoat: 0.06,
+        clearcoatRoughness: 0.45,
+        envMapIntensity: 0.8,
+      });
+      geometry = child.geometry as THREE.BufferGeometry;
+    } else if (child.name === "Hair") {
+      // Alpha-to-coverage feathers the strand cut-outs with MSAA, so the
+      // hairline reads soft and natural instead of a jagged mask edge.
+      material.alphaTest = 0.35;
+      material.alphaToCoverage = true;
+      // Matte strands: low env reflection stops grazing card edges from
+      // flashing into bright lines along the hairline.
+      material.roughness = 0.72;
+      material.envMapIntensity = 0.35;
+      child.renderOrder = 2;
+    } else if (child.name === "Eyebrows" || child.name === "Eyelashes") {
+      material.alphaToCoverage = true;
+      child.renderOrder = 2;
+    } else if (child.name === "Eyes") {
+      // Lift the sclera slightly so the eyes read clear and bright.
+      material.color.setScalar(1.12);
+      material.roughness = 0.22;
+    } else if (child.name === "Cornea") {
+      material.depthWrite = false;
+      child.renderOrder = 3;
     }
+    child.material = material;
+    materials.push(material);
   });
 
   const zones: ZonePoint[] = [];
+
   if (geometry) {
-    const probe = probeGeometry(geometry);
+    const geo = geometry as THREE.BufferGeometry;
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    const bounds = geo.boundingBox as THREE.Box3;
+    const crownY = bounds.max.y;
+    const scale = HEAD_HEIGHT / Math.max(crownY - config.chinY, 0.1);
+    const centre = skullCentre(geo, crownY, config.chinY);
+    const offsetX = -centre.x * scale;
+    const offsetY = CROWN_Y - crownY * scale;
+    const offsetZ = -centre.z * scale;
+
+    const probe = probeGeometry(geo);
     for (const anchor of config.anchors) {
-      const z = probe(anchor.x, anchor.y);
+      const { z, normal } = probe(anchor.x, anchor.y);
       zones.push([
-        anchor.x * config.scale,
-        anchor.y * config.scale + config.offsetY,
-        (z + 0.015) * config.scale,
+        anchor.x * scale + offsetX,
+        anchor.y * scale + offsetY,
+        (z + 0.003) * scale + offsetZ,
+        normal.x,
+        normal.y,
+        normal.z,
       ]);
     }
+
+    object.scale.setScalar(scale);
+    object.position.set(offsetX, offsetY, offsetZ);
   }
 
-  object.scale.setScalar(config.scale);
-  object.position.y = config.offsetY;
-  return { object, zones };
+  return { object, materials, zones };
 }
 function FaceMarker({
   zone,
@@ -295,9 +381,9 @@ function FaceMarker({
       onClick={() => onSelect(zone.id)}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      style={{ visibility: "hidden", willChange: "transform" }}
+      style={{ visibility: "hidden", willChange: "translate" }}
       className={cn(
-        "pointer-events-auto absolute left-0 top-0 isolate grid h-6 w-6 place-items-center rounded-full border text-[0.5rem] font-semibold tabular-nums shadow-[0_5px_14px_rgba(30,28,26,0.26)] transition-all duration-300",
+        "pointer-events-auto absolute left-0 top-0 isolate grid h-6 w-6 place-items-center rounded-full border text-[0.5rem] font-semibold tabular-nums shadow-[0_5px_14px_rgba(30,28,26,0.26)] transition-[scale,background-color,color,border-color] duration-300",
         active
           ? "z-20 scale-110 border-ink bg-ink text-cream"
           : "z-10 border-cream/85 bg-cream/95 text-ink hover:z-30 hover:scale-110 hover:bg-ink hover:text-cream",
@@ -335,6 +421,8 @@ function MarkerProjector({
   zones: ReadonlyArray<ZonePoint>;
 }) {
   const point = useRef(new THREE.Vector3());
+  const normal = useRef(new THREE.Vector3());
+  const toCamera = useRef(new THREE.Vector3());
 
   useFrame((state) => {
     const elapsed = state.clock.getElapsedTime();
@@ -350,14 +438,11 @@ function MarkerProjector({
       point.current.applyAxisAngle(Y_AXIS, rotationY);
       point.current.y += offsetY;
 
-      const normalX = point.current.x;
-      const normalZ = point.current.z;
-      const camX = state.camera.position.x - point.current.x;
-      const camZ = state.camera.position.z - point.current.z;
-      const normalLength = Math.hypot(normalX, normalZ) || 1;
-      const camLength = Math.hypot(camX, camZ) || 1;
-      const facing =
-        (normalX * camX + normalZ * camZ) / (normalLength * camLength);
+      // Hide a marker once its patch of skin turns away from the camera,
+      // using the real surface normal sampled when the zone was placed.
+      normal.current.set(zone[3], zone[4], zone[5]).applyAxisAngle(Y_AXIS, rotationY);
+      toCamera.current.copy(state.camera.position).sub(point.current).normalize();
+      const facing = normal.current.dot(toCamera.current);
 
       point.current.project(state.camera);
 
@@ -368,9 +453,12 @@ function MarkerProjector({
         point.current.z < 1 &&
         Math.abs(point.current.x) < 1.1 &&
         Math.abs(point.current.y) < 1.1 &&
-        facing > 0.02;
+        facing > 0.12;
 
-      marker.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      // Position with the individual `translate` property: CSS applies it
+      // outside `scale`, so the active/hover `scale-110` grows the marker in
+      // place instead of multiplying its offset and drifting off the zone.
+      marker.style.translate = `calc(${x.toFixed(1)}px - 50%) calc(${y.toFixed(1)}px - 50%)`;
       marker.style.visibility = visible ? "visible" : "hidden";
       marker.style.pointerEvents = visible ? "auto" : "none";
     });
@@ -394,6 +482,11 @@ function FaceSculpture({
     onZones(prepared.zones);
   }, [prepared.zones, onZones]);
 
+  useEffect(() => {
+    const { materials } = prepared;
+    return () => materials.forEach((material) => material.dispose());
+  }, [prepared]);
+
   useFrame((state) => {
     if (!groupRef.current) return;
     const elapsed = state.clock.getElapsedTime();
@@ -406,6 +499,60 @@ function FaceSculpture({
     <group ref={groupRef}>
       <primitive object={prepared.object} />
     </group>
+  );
+}
+
+/**
+ * Soft beauty-studio environment built in-scene (no HDR download): broad
+ * warm softboxes wrap the face like a fashion shoot, so eye sockets, the
+ * nose and the jawline stay open and luminous instead of falling into hard
+ * shadow.
+ */
+function StudioEnvironment() {
+  return (
+    <Environment resolution={256} frames={1} environmentIntensity={0.5}>
+      <color attach="background" args={["#6A665F"]} />
+      <Lightformer
+        form="rect"
+        intensity={2.4}
+        color="#FFF3E6"
+        position={[2.5, 3, 4]}
+        scale={[5, 4, 1]}
+        target={[0, 0, 0]}
+      />
+      <Lightformer
+        form="rect"
+        intensity={1.1}
+        color="#F4E6D6"
+        position={[-4, 1, 2.5]}
+        scale={[4, 5, 1]}
+        target={[0, 0, 0]}
+      />
+      <Lightformer
+        form="rect"
+        intensity={1.5}
+        color="#FFE4C8"
+        position={[-1.5, 2.5, -4.5]}
+        scale={[5, 3, 1]}
+        target={[0, 0, 0]}
+      />
+      <Lightformer
+        form="circle"
+        intensity={1.6}
+        color="#FFFAF3"
+        position={[0, 6, 0]}
+        rotation-x={Math.PI / 2}
+        scale={4}
+      />
+      <Lightformer
+        form="rect"
+        intensity={0.55}
+        color="#D9C3AC"
+        position={[0, -4, 1]}
+        rotation-x={-Math.PI / 2}
+        scale={[6, 6, 1]}
+      />
+    </Environment>
   );
 }
 
@@ -733,57 +880,55 @@ export default function FaceTreatment3D({
             <SceneBoundary>
               <Canvas
                 dpr={[1, 1.75]}
-                camera={{ position: [0, 0, 5.5], fov: 34, near: 0.1, far: 40 }}
+                camera={{ position: [0, 0, 6.4], fov: 32, near: 0.1, far: 40 }}
                 gl={{
                   antialias: true,
                   alpha: true,
                   powerPreference: "high-performance",
                 }}
                 onCreated={({ gl }) => {
-                  gl.toneMapping = THREE.ACESFilmicToneMapping;
-                  gl.toneMappingExposure = 1.04;
+                  // Neutral tone mapping keeps true skin and hair colour;
+                  // ACES pushed the highlights grey and the shadows muddy.
+                  gl.toneMapping = THREE.NeutralToneMapping;
+                  gl.toneMappingExposure = 1.02;
                 }}
                 style={{ width: "100%", height: "100%" }}
               >
-                <hemisphereLight args={["#FFF8EE", "#BBA893", 0.82]} />
+                <hemisphereLight args={["#FFF9F1", "#CFC2B3", 0.5]} />
+                {/* Key: high, front-right, warm — models the brow and cheekbones. */}
                 <directionalLight
-                  position={[3.4, 4.4, 5.4]}
-                  intensity={2.3}
-                  color="#FFF2E2"
+                  position={[3.2, 4.2, 5.2]}
+                  intensity={1.6}
+                  color="#FFF6EC"
+                />
+                {/* Fill: low-contrast from the left so the shadow side never goes dead. */}
+                <directionalLight
+                  position={[-4.6, 1.2, 3.4]}
+                  intensity={0.55}
+                  color="#F3ECE3"
+                />
+                {/* Rim: warm back light that separates the silhouette in 360° views. */}
+                <directionalLight
+                  position={[-2.4, 3.0, -4.8]}
+                  intensity={0.95}
+                  color="#FFEEDD"
                 />
                 <directionalLight
-                  position={[-4.4, 1.4, 3.0]}
-                  intensity={0.68}
-                  color="#EADFD4"
-                />
-                <directionalLight
-                  position={[-2.6, 2.8, -4.6]}
-                  intensity={1.15}
-                  color="#FFE6CC"
-                />
-                <pointLight
-                  position={[2.4, -0.2, -3.4]}
-                  intensity={4.0}
-                  color="#E9CDB4"
+                  position={[2.8, 0.6, -4.2]}
+                  intensity={0.5}
+                  color="#F4E4D3"
                 />
                 <Suspense fallback={null}>
+                  <StudioEnvironment />
                   <FaceSculpture gender={sculptGender} onZones={handleZones} />
                 </Suspense>
                 <MarkerProjector
                   markerRefs={markerRefs}
                   zones={zonePositions}
                 />
-                <ContactShadows
-                  position={[0, -1.905, 0]}
-                  opacity={0.32}
-                  scale={4.6}
-                  blur={2.6}
-                  far={4.4}
-                  color="#5b4a3a"
-                />
                 <OrbitControls
                   makeDefault
-                  target={[0, -0.36, 0]}
+                  target={[0, ORBIT_TARGET_Y, 0]}
                   enablePan={false}
                   enableZoom={false}
                   enableDamping
@@ -794,6 +939,17 @@ export default function FaceTreatment3D({
                 />
               </Canvas>
             </SceneBoundary>
+
+            {/* Portrait vignette: the chest dissolves into the studio backdrop
+                instead of ending on a hard sculpted cut. */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[34%]"
+              style={{
+                background:
+                  "linear-gradient(to bottom, rgba(233,228,220,0) 0%, rgba(233,228,220,0.72) 55%, #E8E2D9 100%)",
+              }}
+            />
 
             <div className="pointer-events-none absolute inset-0 z-10">
               {FACE_ZONES.map((zone, index) => (
