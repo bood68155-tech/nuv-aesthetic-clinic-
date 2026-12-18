@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -48,14 +49,20 @@ const NAV_LINKS = [
 
 const DISTINCTIONS = [
   {
+    image: "/images/doctors/elena-vogt.webp",
+    position: "50% 22%",
     title: "Doctor-led diagnosis",
     body: "Every plan starts with a medical doctor, a digital skin analysis and an honest conversation about what is realistic — and what can wait.",
   },
   {
+    image: "/images/clinic-lounge.webp",
+    position: "50% 60%",
     title: "Personal, unhurried care",
     body: "Longer appointments and fewer patients. The same clinician follows your plan from the first consultation to the final review.",
   },
   {
+    image: "/images/hero-treatment.webp",
+    position: "62% 40%",
     title: "Technology, held lightly",
     body: "Medical lasers, pico technology and injectables are tools. We choose them for your skin and tone — never because they are trending.",
   },
@@ -81,6 +88,15 @@ const TREATMENT_IMAGES: Record<TreatmentId, { src: string; position: string }> =
     },
   };
 
+const BustShowcase = dynamic(() => import("@/components/3d/BustShowcase"), {
+  ssr: false,
+  loading: () => (
+    <div className="grid h-full w-full place-items-center rounded-[4px] bg-gold">
+      <span className="eyebrow text-ink/70">Loading 3D portrait…</span>
+    </div>
+  ),
+});
+
 const FEATURED_CASES = getFeaturedCases();
 
 interface BookingRequest {
@@ -93,17 +109,14 @@ interface BookingRequest {
 function BrandMark({ className }: { className?: string }) {
   return (
     <span className={cn("flex items-center gap-2.5", className)}>
-      <svg
-        viewBox="0 0 40 24"
-        className="h-[22px] w-[36px] shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        aria-hidden="true"
-      >
-        <path d="M0 12h12" />
-        <path d="M26 2v20M17.3 7l17.4 10M17.3 17l17.4-10" />
-      </svg>
+      <Image
+        src="/images/nuv-mark.png"
+        alt=""
+        width={180}
+        height={190}
+        priority
+        className="h-[34px] w-auto shrink-0"
+      />
       <span className="text-[0.72rem] font-medium uppercase leading-[0.95] tracking-[-0.01em]">
         NUV
         <br />
@@ -582,10 +595,32 @@ export default function HomePage() {
                       type="button"
                       aria-expanded={open}
                       onClick={() => setOpenDistinction(open ? null : index)}
-                      className="group flex min-h-[19rem] w-full flex-col justify-between rounded-[4px] bg-sand/70 p-7 text-left transition-colors duration-500 hover:bg-sand md:min-h-[24rem] md:p-9"
+                      className="group flex h-full w-full flex-col overflow-hidden rounded-[4px] bg-sand/70 text-left transition-colors duration-500 hover:bg-sand"
                     >
-                      <span className="plus-mark text-ink" data-open={open} />
-                      <span>
+                      <span className="relative block aspect-[4/3] w-full overflow-hidden">
+                        <Image
+                          src={item.image}
+                          alt=""
+                          fill
+                          sizes="(min-width: 768px) 33vw, 100vw"
+                          className="object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
+                          style={{ objectPosition: item.position }}
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-gradient-to-b from-ink/25 via-transparent to-transparent"
+                        />
+                        <span className="absolute left-5 top-5 grid h-10 w-10 place-items-center rounded-full bg-cream/90 md:left-6 md:top-6">
+                          <span
+                            className="plus-mark !h-4 !w-4 text-ink"
+                            data-open={open}
+                          />
+                        </span>
+                        <span className="eyebrow absolute right-5 top-6 text-cream md:right-6 md:top-7">
+                          0{index + 1}
+                        </span>
+                      </span>
+                      <span className="flex flex-1 flex-col justify-end p-7 md:p-8">
                         <span className="display-title block !text-[1.6rem] md:!text-[1.75rem]">
                           {item.title}
                         </span>
@@ -1041,34 +1076,29 @@ export default function HomePage() {
               <Reveal delay={200} className="mt-10 max-w-md">
                 <p className="text-[1rem] leading-[1.65] text-ink/80">
                   In consultation, your doctor marks each treatment zone on a
-                  rotating 3D portrait — forehead to jawline — and logs dose and
-                  notes step by step, so you see exactly what is planned.
+                  rotating 3D portrait — forehead to jawline — so you see
+                  exactly what is planned. Turn the portrait yourself, and
+                  switch between the female and male model.
                 </p>
-                <Link href="/demo" className="circle-link mt-8">
+                <button
+                  type="button"
+                  onClick={() => openBooking()}
+                  className="circle-link mt-8"
+                >
                   <span className="circle">
                     <ArrowRight size={14} strokeWidth={1.5} />
                   </span>
-                  Open the 3D treatment studio
-                </Link>
+                  Plan your treatment with a doctor
+                </button>
               </Reveal>
             </div>
             <Reveal delay={150} className="lg:col-span-5 lg:col-start-8">
-              <Link
-                href="/demo"
-                className="group relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-gold"
-                aria-label="Open the 3D treatment studio demo"
-              >
-                <Image
-                  src="/images/studio-3d.webp"
-                  alt="Rotating 3D portrait with numbered facial treatment zones"
-                  fill
-                  sizes="(min-width: 1024px) 40vw, 100vw"
-                  className="object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
-                />
-                <span className="eyebrow absolute left-5 top-5 rounded-full bg-cream/85 px-3 py-1.5 text-ink">
-                  Live demo
+              <div className="relative aspect-[4/5] w-full">
+                <BustShowcase className="h-full w-full" />
+                <span className="eyebrow pointer-events-none absolute left-5 top-5 rounded-full bg-cream/85 px-3 py-1.5 text-ink">
+                  Interactive 3D
                 </span>
-              </Link>
+              </div>
             </Reveal>
           </div>
         </section>
