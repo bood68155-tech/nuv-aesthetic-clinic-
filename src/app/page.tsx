@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import dynamic from "next/dynamic";
-import Image, { type ImageLoader } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -38,6 +38,7 @@ import {
   type TreatmentId,
 } from "@/data/mockClinicData";
 import { cn, formatCHF } from "@/lib/format";
+import { PHOTOS, unsplashLoader } from "@/lib/unsplash";
 
 const NAV_LINKS = [
   { label: "Treatments", href: "#treatments" },
@@ -47,23 +48,6 @@ const NAV_LINKS = [
   { label: "FAQ", href: "#faq" },
 ];
 
-/**
- * Photography from Unsplash (free Unsplash License). Served straight from
- * Unsplash's image CDN at the width each layout needs.
- */
-const unsplashLoader: ImageLoader = ({ src, width, quality }) =>
-  `https://images.unsplash.com/${src}?auto=format&fit=crop&w=${width}&q=${quality ?? 72}`;
-
-const PHOTOS = {
-  focus: "photo-1551184451-76b762941ad6",
-  diagnosis: "photo-1785861084191-3600dfc2a6d6",
-  lounge: "photo-1693578538512-fc66f318c833",
-  laserDevice: "photo-1598300195998-364bf445842c",
-  laserHair: "photo-1700760933941-3a06a28fbf47",
-  pico: "photo-1713085085470-fba013d67e65",
-  injectables: "photo-1598300188904-6287d52746ad",
-  facial: "photo-1616394584738-fc6e612e71b9",
-} as const;
 
 const DISTINCTIONS = [
   {
@@ -382,6 +366,7 @@ function ParallaxImage({
       style={{ "--progress": 0 } as CSSProperties}
     >
       <Image
+        loader={src.startsWith("photo-") ? unsplashLoader : undefined}
         src={src}
         alt={alt}
         fill
@@ -923,8 +908,8 @@ export default function HomePage() {
               </div>
               <div className="lg:col-span-5">
                 <ParallaxImage
-                  src="/images/skin-still-life.webp"
-                  alt="Botanical skincare products arranged on a stone surface"
+                  src={PHOTOS.serum}
+                  alt="Golden serum and gel textures on a warm beige surface"
                   sizes="(min-width: 1024px) 40vw, 100vw"
                   className="aspect-[4/5] w-full"
                 />

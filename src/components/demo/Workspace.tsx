@@ -52,6 +52,8 @@ import {
   formatLongDate,
   initials,
 } from "@/lib/format";
+import { NuvMark } from "@/components/site/NuvMark";
+import { PHOTOS, unsplashLoader } from "@/lib/unsplash";
 
 const FaceTreatment3D = dynamic(
   () => import("@/components/3d/FaceTreatment3D"),
@@ -197,8 +199,9 @@ function DemoGate({
       <div className="mx-auto grid min-h-[calc(100dvh-1.5rem)] max-w-[1520px] grid-cols-1 overflow-hidden rounded-[2rem] border border-line bg-ivory sm:min-h-[calc(100dvh-2.5rem)] lg:grid-cols-[1.04fr_0.96fr]">
         <div className="relative hidden min-h-[700px] lg:block">
           <Image
-            src="/images/clinic-lounge.webp"
-            alt="The calm, warm lounge at NUV Aesthetics"
+            loader={unsplashLoader}
+            src={PHOTOS.treatmentRoom}
+            alt="A calm treatment room with warm light and a garden view"
             fill
             priority
             sizes="52vw"
@@ -207,8 +210,7 @@ function DemoGate({
           <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-ink/15" />
           <div className="absolute inset-x-0 top-0 flex items-center justify-between p-8 xl:p-10">
             <span className="font-display text-2xl font-semibold tracking-[-0.045em] text-cream">
-              NUV
-              <sup className="ml-0.5 text-[0.5em] font-medium">®</sup>
+              <NuvMark light />
             </span>
             <span className="text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-cream/60">
               Clinic workspace
@@ -239,8 +241,7 @@ function DemoGate({
         <div className="flex min-w-0 flex-col p-6 sm:p-10 xl:p-14">
           <div className="flex items-center justify-between gap-4">
             <span className="font-display text-xl font-semibold tracking-[-0.045em] text-ink lg:hidden">
-              NUV
-              <sup className="ml-0.5 text-[0.5em] font-medium">®</sup>
+              <NuvMark />
             </span>
             <Link href="/" className="link-quiet ml-auto">
               <ArrowLeft size={13} strokeWidth={1.8} />
@@ -552,8 +553,7 @@ function Dashboard({
       <aside className="sticky top-0 hidden h-screen w-[260px] shrink-0 flex-col border-r border-line bg-ivory px-5 py-6 lg:flex">
         <Link href="/" className="inline-flex items-center gap-2 px-2">
           <span className="font-display text-[1.6rem] font-semibold leading-none tracking-[-0.045em] text-ink">
-            NUV
-            <sup className="ml-0.5 text-[0.48em] font-medium">®</sup>
+            <NuvMark />
           </span>
           <span className="border-l border-line pl-2 text-[0.5625rem] font-semibold uppercase leading-[1.35] tracking-[0.16em] text-muted">
             Aesthetics
@@ -623,8 +623,7 @@ function Dashboard({
         <div className="sticky top-0 z-30 border-b border-line bg-cream/90 backdrop-blur-xl lg:hidden">
           <div className="flex items-center justify-between gap-3 px-5 py-3.5">
             <span className="font-display text-xl font-semibold leading-none tracking-[-0.045em] text-ink">
-              NUV
-              <sup className="ml-0.5 text-[0.48em] font-medium">®</sup>
+              <NuvMark />
               <span className="ml-2 align-middle font-sans text-[0.5625rem] font-semibold uppercase tracking-[0.16em] text-muted">
                 Workspace
               </span>

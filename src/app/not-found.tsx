@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { NuvMark } from "@/components/site/NuvMark";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -17,8 +18,7 @@ export default function NotFound() {
             aria-label="NUV Aesthetics — home"
           >
             <span className="font-display text-[1.65rem] font-semibold leading-none tracking-[-0.045em] text-ink">
-              NUV
-              <sup className="ml-0.5 text-[0.48em] font-medium">®</sup>
+              <NuvMark />
             </span>
             <span className="hidden h-5 w-px bg-line-dark sm:block" />
             <span className="hidden text-[0.5625rem] font-semibold uppercase tracking-[0.17em] text-muted sm:block">

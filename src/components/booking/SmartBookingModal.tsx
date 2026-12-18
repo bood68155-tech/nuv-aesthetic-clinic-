@@ -38,6 +38,7 @@ import {
   initials,
   type BookingDay,
 } from "@/lib/format";
+import { NuvMark } from "@/components/site/NuvMark";
 
 type BookingStep = "details" | "prepare" | "confirmed";
 
@@ -88,7 +89,7 @@ function SummaryCard({
     <aside className="hidden overflow-hidden rounded-[1.75rem] bg-ink text-cream lg:flex lg:flex-col">
       <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
         <span className="font-display text-lg font-semibold tracking-[-0.045em]">
-          NUV<sup className="ml-0.5 text-[0.55em] font-medium">®</sup>
+          <NuvMark light />
         </span>
         <span className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-cream/50">
           Visit summary
@@ -483,7 +484,7 @@ export default function SmartBookingModal({
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-7">
           <div className="flex items-center gap-3">
             <span className="font-display text-xl font-semibold leading-none tracking-[-0.045em] text-ink">
-              NUV<sup className="ml-0.5 text-[0.5em] font-medium">®</sup>
+              <NuvMark />
             </span>
             <span className="hidden h-4 w-px bg-line-dark sm:block" />
             <span className="hidden text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-muted sm:block">

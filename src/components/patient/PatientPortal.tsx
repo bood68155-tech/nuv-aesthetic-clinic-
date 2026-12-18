@@ -33,6 +33,7 @@ import {
   formatLongDate,
   formatShortDate,
 } from "@/lib/format";
+import { NuvMark } from "@/components/site/NuvMark";
 
 export default function PatientPortal({ patient }: { patient: Patient }) {
   const [bookingOpen, setBookingOpen] = useState(false);
@@ -99,8 +100,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
         <div className="mx-auto flex h-[4.5rem] w-full max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
           <Link href="/" className="flex items-center gap-3">
             <span className="font-display text-[1.55rem] font-semibold leading-none tracking-[-0.045em] text-ink">
-              NUV
-              <sup className="ml-0.5 text-[0.48em] font-medium">®</sup>
+              <NuvMark />
             </span>
             <span className="hidden h-4 w-px bg-line-dark sm:block" />
             <span className="hidden text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-muted sm:block">
@@ -496,8 +496,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
         <footer className="mt-20 flex flex-col gap-5 border-t border-line pt-7 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <span className="font-display text-lg font-semibold tracking-[-0.045em] text-ink">
-              NUV
-              <sup className="ml-0.5 text-[0.5em] font-medium">®</sup>
+              <NuvMark />
             </span>
             <span className="text-muted">
               Aesthetics · {CLINIC.addressLine1}, {CLINIC.addressLine2}
