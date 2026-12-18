@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Environment,
   Lightformer,
@@ -215,17 +215,10 @@ const SCULPT_CONFIGS: Record<SculptGender, SculptModelConfig> = {
 /** Zone position (x, y, z) followed by the outward surface normal (nx, ny, nz). */
 type ZonePoint = [number, number, number, number, number, number];
 
-const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const RAY_DOWN = new THREE.Vector3(0, 0, -1);
 const surfaceRay = new THREE.Raycaster();
 const surfaceOrigin = new THREE.Vector3();
 
-function idleMotionEnabled() {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return true;
-  }
-  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 function probeGeometry(geometry: THREE.BufferGeometry) {
   const probeMesh = new THREE.Mesh(
@@ -336,19 +329,14 @@ function prepareSculpt(
     let material: THREE.MeshStandardMaterial = source.clone();
     material.envMapIntensity = 0.85;
     if (child.name === "Bust") {
-      // Skin: a soft peach-fuzz sheen and a faint oily clearcoat on top of
-      // the albedo + pore normal map — reads as skin, never as plastic.
+      // One textured scan carries skin and hair, so a plain standard
+      // material is enough — and far cheaper on phones than a physical one
+      // with sheen.
       material.dispose();
-      // The albedo carries the hair as well as the skin (one textured
-      // scan), so keep the sheen subtle and the clearcoat off.
-      material = new THREE.MeshPhysicalMaterial({
+      material = new THREE.MeshStandardMaterial({
         map: source.map,
         roughness: 0.62,
         metalness: 0,
-        sheen: 0.25,
-        sheenRoughness: 0.6,
-        sheenColor: new THREE.Color("#FFE2D2"),
-        specularIntensity: 0.3,
         envMapIntensity: 0.75,
       });
       geometry = child.geometry as THREE.BufferGeometry;
@@ -460,9 +448,10 @@ function FaceMarker({
 }
 
 /**
- * Projects the zone coordinates into the map container every frame so the
- * markers stay glued to the active sculpture while it breathes or the user
- * orbits it. Markers on the far side of the head are hidden.
+ * Projects the zone coordinates into the map container on every rendered
+ * frame so the markers stay glued to the sculpture while the user orbits it.
+ * The canvas renders on demand, so this only runs while something moves.
+ * Markers on the far side of the head are hidden.
  */
 function MarkerProjector({
   markerRefs,
@@ -474,24 +463,23 @@ function MarkerProjector({
   const point = useRef(new THREE.Vector3());
   const normal = useRef(new THREE.Vector3());
   const toCamera = useRef(new THREE.Vector3());
+  const invalidate = useThree((state) => state.invalidate);
+
+  // New zones (model loaded or switched) need one frame to place the markers.
+  useEffect(() => {
+    invalidate();
+  }, [zones, invalidate]);
 
   useFrame((state) => {
-    const elapsed = state.clock.getElapsedTime();
-    const motion = idleMotionEnabled() ? 1 : 0;
-    const rotationY = Math.sin(elapsed * 0.36) * 0.06 * motion;
-    const offsetY = Math.sin(elapsed * 0.52) * 0.01 * motion;
-
     zones.forEach((zone, index) => {
       const marker = markerRefs.current[index];
       if (!marker) return;
 
       point.current.set(zone[0], zone[1], zone[2]);
-      point.current.applyAxisAngle(Y_AXIS, rotationY);
-      point.current.y += offsetY;
 
       // Hide a marker once its patch of skin turns away from the camera,
       // using the real surface normal sampled when the zone was placed.
-      normal.current.set(zone[3], zone[4], zone[5]).applyAxisAngle(Y_AXIS, rotationY);
+      normal.current.set(zone[3], zone[4], zone[5]);
       toCamera.current.copy(state.camera.position).sub(point.current).normalize();
       const facing = normal.current.dot(toCamera.current);
 
@@ -527,8 +515,6 @@ function FaceSculpture({
 }) {
   const gltf = useGLTF(SCULPT_CONFIGS[gender].url);
   const prepared = useMemo(() => prepareSculpt(gltf, gender), [gltf, gender]);
-  const groupRef = useRef<THREE.Group>(null);
-
   useEffect(() => {
     onZones(prepared.zones);
   }, [prepared.zones, onZones]);
@@ -541,19 +527,7 @@ function FaceSculpture({
     };
   }, [prepared]);
 
-  useFrame((state) => {
-    if (!groupRef.current) return;
-    const elapsed = state.clock.getElapsedTime();
-    const motion = idleMotionEnabled() ? 1 : 0;
-    groupRef.current.rotation.y = Math.sin(elapsed * 0.36) * 0.06 * motion;
-    groupRef.current.position.y = Math.sin(elapsed * 0.52) * 0.01 * motion;
-  });
-
-  return (
-    <group ref={groupRef}>
-      <primitive object={prepared.object} />
-    </group>
-  );
+  return <primitive object={prepared.object} />;
 }
 
 /**
@@ -928,12 +902,13 @@ export default function FaceTreatment3D({
             className="relative isolate h-[460px] w-full overflow-hidden sm:h-[540px] xl:h-[580px]"
             style={{
               background:
-                "radial-gradient(circle at 50% 38%, #FAF8F5 0%, #EFEBE3 52%, #E7E1D8 100%)",
+                "radial-gradient(circle at 50% 38%, #F9F0E0 0%, #EFE0C6 52%, #E5D2B2 100%)",
             }}
           >
             <SceneBoundary>
               <Canvas
-                dpr={[1, 1.75]}
+                dpr={[1, 1.5]}
+                frameloop="demand"
                 camera={{ position: [0, 0, 6.4], fov: 32, near: 0.1, far: 40 }}
                 gl={{
                   antialias: true,
@@ -1001,7 +976,7 @@ export default function FaceTreatment3D({
               className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[34%]"
               style={{
                 background:
-                  "linear-gradient(to bottom, rgba(233,228,220,0) 0%, rgba(233,228,220,0.72) 55%, #E8E2D9 100%)",
+                  "linear-gradient(to bottom, rgba(229,210,178,0) 0%, rgba(229,210,178,0.75) 55%, #E5D2B2 100%)",
               }}
             />
 
@@ -1073,14 +1048,14 @@ export default function FaceTreatment3D({
           <p className="eyebrow text-muted">Log a treatment step</p>
           <div className="mt-2 flex items-start justify-between gap-4">
             <div>
-              <h3 className="font-display text-[2rem] font-medium leading-none tracking-[-0.05em] text-ink">
+              <h3 className="font-display text-[2rem] font-medium leading-none tracking-[-0.045em] text-ink">
                 {selectedZone.label}
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-muted">
                 {selectedZone.hint}
               </p>
             </div>
-            <span className="font-display text-4xl font-medium leading-none tracking-[-0.06em] text-line">
+            <span className="font-display text-4xl font-medium leading-none tracking-[-0.045em] text-line">
               {selectedZone.index}
             </span>
           </div>

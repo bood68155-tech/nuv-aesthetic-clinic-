@@ -16,7 +16,7 @@ export default function NotFound() {
             className="flex items-center gap-3"
             aria-label="NUV Aesthetics — home"
           >
-            <span className="font-display text-[1.65rem] font-semibold leading-none tracking-[-0.065em] text-ink">
+            <span className="font-display text-[1.65rem] font-semibold leading-none tracking-[-0.045em] text-ink">
               NUV
               <sup className="ml-0.5 text-[0.48em] font-medium">®</sup>
             </span>
@@ -31,7 +31,7 @@ export default function NotFound() {
         <section className="grid flex-1 items-center gap-10 py-16 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <p className="eyebrow text-muted">A quiet detour</p>
-            <h1 className="mt-5 font-display text-[3.1rem] font-medium leading-[0.92] tracking-[-0.065em] text-ink sm:text-[5rem] lg:text-[6.5rem]">
+            <h1 className="mt-5 font-display text-[3.1rem] font-medium leading-[0.92] tracking-[-0.045em] text-ink sm:text-[5rem] lg:text-[6.5rem]">
               This page has
               <br />
               <span className="text-muted">stepped out.</span>

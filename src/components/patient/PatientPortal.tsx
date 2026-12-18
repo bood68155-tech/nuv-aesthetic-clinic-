@@ -98,7 +98,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
       <header className="sticky top-0 z-40 border-b border-line bg-cream/85 backdrop-blur-xl">
         <div className="mx-auto flex h-[4.5rem] w-full max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
           <Link href="/" className="flex items-center gap-3">
-            <span className="font-display text-[1.55rem] font-semibold leading-none tracking-[-0.06em] text-ink">
+            <span className="font-display text-[1.55rem] font-semibold leading-none tracking-[-0.045em] text-ink">
               NUV
               <sup className="ml-0.5 text-[0.48em] font-medium">®</sup>
             </span>
@@ -131,7 +131,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
             <p className="eyebrow text-muted">
               Patient care portal · {patient.id.toUpperCase()}
             </p>
-            <h1 className="mt-4 font-display text-[2.9rem] font-medium leading-[0.93] tracking-[-0.062em] text-ink sm:text-[4.2rem] xl:text-[4.9rem]">
+            <h1 className="mt-4 font-display text-[2.9rem] font-medium leading-[0.93] tracking-[-0.045em] text-ink sm:text-[4.2rem] xl:text-[4.9rem]">
               Hello, {firstName}.
               <br />
               <span className="text-muted">Your care, in one calm place.</span>
@@ -161,7 +161,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
                 <dt className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-muted">
                   Sessions left
                 </dt>
-                <dd className="mt-2 font-display text-[2rem] font-medium leading-none tracking-[-0.055em] text-ink">
+                <dd className="mt-2 font-display text-[2rem] font-medium leading-none tracking-[-0.045em] text-ink">
                   {remainingSessions}
                 </dd>
               </div>
@@ -169,7 +169,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
                 <dt className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-muted">
                   Active plans
                 </dt>
-                <dd className="mt-2 font-display text-[2rem] font-medium leading-none tracking-[-0.055em] text-ink">
+                <dd className="mt-2 font-display text-[2rem] font-medium leading-none tracking-[-0.045em] text-ink">
                   {
                     patientPackages.filter(
                       (item) => item.sessionsUsed < item.sessionsTotal,
@@ -199,7 +199,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
                 </span>
               </div>
 
-              <p className="mt-6 font-display text-[2.7rem] font-medium leading-[0.95] tracking-[-0.055em] text-cream sm:text-[3.2rem]">
+              <p className="mt-6 font-display text-[2.7rem] font-medium leading-[0.95] tracking-[-0.045em] text-cream sm:text-[3.2rem]">
                 {visitDateLabel}
               </p>
               <p className="mt-2 text-sm text-cream/55">
@@ -277,7 +277,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="eyebrow text-muted">Your plan</p>
-              <h2 className="mt-3 font-display text-[2.2rem] font-medium leading-[0.98] tracking-[-0.055em] text-ink sm:text-[2.8rem]">
+              <h2 className="mt-3 font-display text-[2.2rem] font-medium leading-[0.98] tracking-[-0.045em] text-ink sm:text-[2.8rem]">
                 Active packages &amp; sessions.
               </h2>
             </div>
@@ -395,7 +395,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
           <div className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
               <p className="eyebrow text-muted">Consent &amp; signatures</p>
-              <h2 className="mt-3 max-w-2xl font-display text-[2.2rem] font-medium leading-[0.98] tracking-[-0.055em] text-ink sm:text-[2.8rem]">
+              <h2 className="mt-3 max-w-2xl font-display text-[2.2rem] font-medium leading-[0.98] tracking-[-0.045em] text-ink sm:text-[2.8rem]">
                 Paperwork, without the paperwork.
               </h2>
             </div>
@@ -422,7 +422,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
             <div className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
               <div>
                 <p className="eyebrow text-muted">Your progress</p>
-                <h2 className="mt-3 max-w-2xl font-display text-[2.2rem] font-medium leading-[0.98] tracking-[-0.055em] text-ink sm:text-[2.8rem]">
+                <h2 className="mt-3 max-w-2xl font-display text-[2.2rem] font-medium leading-[0.98] tracking-[-0.045em] text-ink sm:text-[2.8rem]">
                   Progress, in your own time.
                 </h2>
               </div>
@@ -444,7 +444,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
 
               <article className="flex flex-col rounded-[1.75rem] border border-line bg-ivory p-6 sm:p-7">
                 <p className="eyebrow text-muted">Case notes · illustrative</p>
-                <h3 className="mt-3 font-display text-[2rem] font-medium leading-[1.02] tracking-[-0.05em] text-ink">
+                <h3 className="mt-3 font-display text-[2rem] font-medium leading-[1.02] tracking-[-0.045em] text-ink">
                   {caseItem.title}
                 </h3>
                 <p className="mt-4 text-sm leading-[1.75] text-muted">
@@ -495,7 +495,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
         {/* Footer */}
         <footer className="mt-20 flex flex-col gap-5 border-t border-line pt-7 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <span className="font-display text-lg font-semibold tracking-[-0.05em] text-ink">
+            <span className="font-display text-lg font-semibold tracking-[-0.045em] text-ink">
               NUV
               <sup className="ml-0.5 text-[0.5em] font-medium">®</sup>
             </span>

@@ -416,7 +416,7 @@ export default function PackagesAndStock({
                         Remaining
                       </span>
                       <div className="flex items-baseline gap-1.5 lg:justify-start">
-                        <span className="font-display text-2xl font-medium leading-none tracking-[-0.05em] text-ink">
+                        <span className="font-display text-2xl font-medium leading-none tracking-[-0.045em] text-ink">
                           {remaining}
                         </span>
                         <span className="text-xs text-muted">

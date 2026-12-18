@@ -87,7 +87,7 @@ function SummaryCard({
   return (
     <aside className="hidden overflow-hidden rounded-[1.75rem] bg-ink text-cream lg:flex lg:flex-col">
       <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
-        <span className="font-display text-lg font-semibold tracking-[-0.05em]">
+        <span className="font-display text-lg font-semibold tracking-[-0.045em]">
           NUV<sup className="ml-0.5 text-[0.55em] font-medium">®</sup>
         </span>
         <span className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-cream/50">
@@ -99,7 +99,7 @@ function SummaryCard({
         <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-cream/45">
           Your consultation
         </p>
-        <h3 className="mt-3 font-display text-[2rem] font-medium leading-[1.02] tracking-[-0.05em]">
+        <h3 className="mt-3 font-display text-[2rem] font-medium leading-[1.02] tracking-[-0.045em]">
           {treatment.name}
         </h3>
         <p className="mt-3 text-[0.8125rem] leading-relaxed text-cream/60">
@@ -482,7 +482,7 @@ export default function SmartBookingModal({
       >
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-7">
           <div className="flex items-center gap-3">
-            <span className="font-display text-xl font-semibold leading-none tracking-[-0.055em] text-ink">
+            <span className="font-display text-xl font-semibold leading-none tracking-[-0.045em] text-ink">
               NUV<sup className="ml-0.5 text-[0.5em] font-medium">®</sup>
             </span>
             <span className="hidden h-4 w-px bg-line-dark sm:block" />
@@ -535,7 +535,7 @@ export default function SmartBookingModal({
                 <p className="eyebrow text-muted">Step one of two</p>
                 <h2
                   id="booking-title"
-                  className="mt-2 font-display text-[2rem] font-medium leading-[1.02] tracking-[-0.05em] text-ink sm:text-[2.45rem]"
+                  className="mt-2 font-display text-[2rem] font-medium leading-[1.02] tracking-[-0.045em] text-ink sm:text-[2.45rem]"
                 >
                   Reserve your consultation.
                 </h2>
@@ -785,7 +785,7 @@ export default function SmartBookingModal({
                 <p className="eyebrow mt-5 text-muted">Step two of two</p>
                 <h2
                   id="booking-title"
-                  className="mt-2 font-display text-[2rem] font-medium leading-[1.02] tracking-[-0.05em] text-ink sm:text-[2.45rem]"
+                  className="mt-2 font-display text-[2rem] font-medium leading-[1.02] tracking-[-0.045em] text-ink sm:text-[2.45rem]"
                 >
                   A few details, then it&apos;s booked.
                 </h2>
@@ -1064,7 +1064,7 @@ export default function SmartBookingModal({
               </p>
               <h2
                 id="booking-title"
-                className="mt-3 font-display text-[2.3rem] font-medium leading-[1] tracking-[-0.055em] text-ink sm:text-[3rem]"
+                className="mt-3 font-display text-[2.3rem] font-medium leading-[1] tracking-[-0.045em] text-ink sm:text-[3rem]"
               >
                 You&apos;re booked,{" "}
                 {fullName.trim().split(/\s+/)[0] || "welcome"}.

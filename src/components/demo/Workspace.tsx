@@ -123,7 +123,7 @@ function ScheduleList({ appointments }: { appointments: Appointment[] }) {
             className="grid gap-4 px-5 py-5 transition-colors hover:bg-cream/45 sm:px-6 md:grid-cols-[5.6rem_1fr_auto] md:items-start"
           >
             <div>
-              <p className="font-display text-[1.65rem] font-medium leading-none tracking-[-0.05em] text-ink">
+              <p className="font-display text-[1.65rem] font-medium leading-none tracking-[-0.045em] text-ink">
                 {appointment.time}
               </p>
               <p className="mt-1.5 text-[0.6875rem] text-muted">
@@ -206,7 +206,7 @@ function DemoGate({
           />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-ink/15" />
           <div className="absolute inset-x-0 top-0 flex items-center justify-between p-8 xl:p-10">
-            <span className="font-display text-2xl font-semibold tracking-[-0.055em] text-cream">
+            <span className="font-display text-2xl font-semibold tracking-[-0.045em] text-cream">
               NUV
               <sup className="ml-0.5 text-[0.5em] font-medium">®</sup>
             </span>
@@ -216,7 +216,7 @@ function DemoGate({
           </div>
           <div className="absolute inset-x-0 bottom-0 p-8 xl:p-12">
             <p className="eyebrow text-cream/50">NUV Aesthetics · Zürich</p>
-            <p className="mt-4 max-w-xl font-display text-[2.8rem] font-medium leading-[0.98] tracking-[-0.055em] text-cream xl:text-[3.4rem]">
+            <p className="mt-4 max-w-xl font-display text-[2.8rem] font-medium leading-[0.98] tracking-[-0.045em] text-cream xl:text-[3.4rem]">
               A calmer way to run the clinic day.
             </p>
             <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2.5 border-t border-cream/15 pt-5 text-xs text-cream/65">
@@ -238,7 +238,7 @@ function DemoGate({
 
         <div className="flex min-w-0 flex-col p-6 sm:p-10 xl:p-14">
           <div className="flex items-center justify-between gap-4">
-            <span className="font-display text-xl font-semibold tracking-[-0.055em] text-ink lg:hidden">
+            <span className="font-display text-xl font-semibold tracking-[-0.045em] text-ink lg:hidden">
               NUV
               <sup className="ml-0.5 text-[0.5em] font-medium">®</sup>
             </span>
@@ -250,7 +250,7 @@ function DemoGate({
 
           <div className="my-auto w-full min-w-0 max-w-[33rem] py-10">
             <p className="eyebrow text-muted">Clinic &amp; doctor workspace</p>
-            <h1 className="mt-4 font-display text-[2.65rem] font-medium leading-[0.95] tracking-[-0.06em] text-ink sm:text-[3.5rem]">
+            <h1 className="mt-4 font-display text-[2.65rem] font-medium leading-[0.95] tracking-[-0.045em] text-ink sm:text-[3.5rem]">
               Your clinic day,
               <br />
               <span className="text-muted">at a glance.</span>
@@ -328,19 +328,19 @@ function DemoGate({
 
             <div className="mt-8 grid grid-cols-3 gap-3 border-t border-line pt-5">
               <div>
-                <p className="font-display text-2xl font-medium leading-none tracking-[-0.05em] text-ink">
+                <p className="font-display text-2xl font-medium leading-none tracking-[-0.045em] text-ink">
                   {TODAY_SCHEDULE.length}
                 </p>
                 <p className="mt-1.5 text-xs text-muted">visits today</p>
               </div>
               <div>
-                <p className="font-display text-2xl font-medium leading-none tracking-[-0.05em] text-ink">
+                <p className="font-display text-2xl font-medium leading-none tracking-[-0.045em] text-ink">
                   {openPackageCount}
                 </p>
                 <p className="mt-1.5 text-xs text-muted">open packages</p>
               </div>
               <div>
-                <p className="font-display text-2xl font-medium leading-none tracking-[-0.05em] text-ink">
+                <p className="font-display text-2xl font-medium leading-none tracking-[-0.045em] text-ink">
                   {lowStockCount}
                 </p>
                 <p className="mt-1.5 text-xs text-muted">items to reorder</p>
@@ -551,7 +551,7 @@ function Dashboard({
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-screen w-[260px] shrink-0 flex-col border-r border-line bg-ivory px-5 py-6 lg:flex">
         <Link href="/" className="inline-flex items-center gap-2 px-2">
-          <span className="font-display text-[1.6rem] font-semibold leading-none tracking-[-0.06em] text-ink">
+          <span className="font-display text-[1.6rem] font-semibold leading-none tracking-[-0.045em] text-ink">
             NUV
             <sup className="ml-0.5 text-[0.48em] font-medium">®</sup>
           </span>
@@ -622,7 +622,7 @@ function Dashboard({
         {/* Mobile header + nav */}
         <div className="sticky top-0 z-30 border-b border-line bg-cream/90 backdrop-blur-xl lg:hidden">
           <div className="flex items-center justify-between gap-3 px-5 py-3.5">
-            <span className="font-display text-xl font-semibold leading-none tracking-[-0.06em] text-ink">
+            <span className="font-display text-xl font-semibold leading-none tracking-[-0.045em] text-ink">
               NUV
               <sup className="ml-0.5 text-[0.48em] font-medium">®</sup>
               <span className="ml-2 align-middle font-sans text-[0.5625rem] font-semibold uppercase tracking-[0.16em] text-muted">
@@ -673,7 +673,7 @@ function Dashboard({
             <div>
               <div className="mt-8">
                 <p className="eyebrow text-muted">Overview</p>
-                <h1 className="mt-3 max-w-4xl font-display text-[2.35rem] font-medium leading-[0.98] tracking-[-0.055em] text-ink sm:text-[3.1rem]">
+                <h1 className="mt-3 max-w-4xl font-display text-[2.35rem] font-medium leading-[0.98] tracking-[-0.045em] text-ink sm:text-[3.1rem]">
                   {greeting}, Dr. {lastName}.
                 </h1>
                 <p className="mt-4 max-w-2xl text-sm leading-[1.75] text-muted">
@@ -694,7 +694,7 @@ function Dashboard({
                     </p>
                     <CalendarDays size={17} strokeWidth={1.7} className="text-cream/55" />
                   </div>
-                  <p className="mt-7 font-display text-[3.2rem] font-medium leading-none tracking-[-0.065em]">
+                  <p className="mt-7 font-display text-[3.2rem] font-medium leading-none tracking-[-0.045em]">
                     {appointments.length}
                   </p>
                   <p className="mt-3 text-xs text-cream/55">
@@ -709,7 +709,7 @@ function Dashboard({
                     </p>
                     <Users size={17} strokeWidth={1.7} className="text-muted" />
                   </div>
-                  <p className="mt-7 font-display text-[3.2rem] font-medium leading-none tracking-[-0.065em] text-ink">
+                  <p className="mt-7 font-display text-[3.2rem] font-medium leading-none tracking-[-0.045em] text-ink">
                     {PATIENTS.length}
                   </p>
                   <p className="mt-3 text-xs text-muted">
@@ -724,7 +724,7 @@ function Dashboard({
                     </p>
                     <Ticket size={17} strokeWidth={1.7} className="text-muted" />
                   </div>
-                  <p className="mt-7 font-display text-[3.2rem] font-medium leading-none tracking-[-0.065em] text-ink">
+                  <p className="mt-7 font-display text-[3.2rem] font-medium leading-none tracking-[-0.045em] text-ink">
                     {remainingSessions}
                   </p>
                   <p className="mt-3 text-xs text-muted">
@@ -755,7 +755,7 @@ function Dashboard({
                   </div>
                   <p
                     className={cn(
-                      "mt-7 font-display text-[3.2rem] font-medium leading-none tracking-[-0.065em]",
+                      "mt-7 font-display text-[3.2rem] font-medium leading-none tracking-[-0.045em]",
                       lowStockItems.length > 0 ? "text-clay" : "text-ink",
                     )}
                   >
@@ -804,7 +804,7 @@ function Dashboard({
                     </div>
                     {focusPatient && focusTreatment ? (
                       <>
-                        <p className="mt-5 font-display text-[2rem] font-medium leading-[1.02] tracking-[-0.05em]">
+                        <p className="mt-5 font-display text-[2rem] font-medium leading-[1.02] tracking-[-0.045em]">
                           {focusPatient.name}
                         </p>
                         <p className="mt-2 text-sm text-cream/65">
@@ -880,7 +880,7 @@ function Dashboard({
               <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
                 <div>
                   <p className="eyebrow text-muted">Today · {todayLabel}</p>
-                  <h1 className="mt-3 font-display text-[2.4rem] font-medium leading-[0.98] tracking-[-0.055em] text-ink sm:text-[3.1rem]">
+                  <h1 className="mt-3 font-display text-[2.4rem] font-medium leading-[0.98] tracking-[-0.045em] text-ink sm:text-[3.1rem]">
                     Today&apos;s schedule.
                   </h1>
                   <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-muted">
@@ -961,7 +961,7 @@ function Dashboard({
                         <Icon size={16} strokeWidth={1.7} className={stat.tone} />
                       </span>
                       <div>
-                        <p className="font-display text-2xl font-medium leading-none tracking-[-0.05em] text-ink">
+                        <p className="font-display text-2xl font-medium leading-none tracking-[-0.045em] text-ink">
                           {stat.value}
                         </p>
                         <p className="mt-1 text-[0.6875rem] uppercase tracking-[0.12em] text-muted">
@@ -1006,7 +1006,7 @@ function Dashboard({
               <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
                 <div>
                   <p className="eyebrow text-muted">Patient directory</p>
-                  <h1 className="mt-3 font-display text-[2.4rem] font-medium leading-[0.98] tracking-[-0.055em] text-ink sm:text-[3.1rem]">
+                  <h1 className="mt-3 font-display text-[2.4rem] font-medium leading-[0.98] tracking-[-0.045em] text-ink sm:text-[3.1rem]">
                     Patients under care.
                   </h1>
                   <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-muted">
@@ -1156,7 +1156,7 @@ function Dashboard({
           {section === "packages" ? (
             <div className="mt-8">
               <p className="eyebrow text-muted">Clinic operations</p>
-              <h1 className="mt-3 font-display text-[2.4rem] font-medium leading-[0.98] tracking-[-0.055em] text-ink sm:text-[3.1rem]">
+              <h1 className="mt-3 font-display text-[2.4rem] font-medium leading-[0.98] tracking-[-0.045em] text-ink sm:text-[3.1rem]">
                 Packages &amp; stock.
               </h1>
               <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted">
@@ -1181,7 +1181,7 @@ function Dashboard({
               <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
                 <div>
                   <p className="eyebrow text-muted">Interactive treatment chart</p>
-                  <h1 className="mt-3 font-display text-[2.4rem] font-medium leading-[0.98] tracking-[-0.055em] text-ink sm:text-[3.1rem]">
+                  <h1 className="mt-3 font-display text-[2.4rem] font-medium leading-[0.98] tracking-[-0.045em] text-ink sm:text-[3.1rem]">
                     3D treatment studio.
                   </h1>
                   <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted">

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@fontsource-variable/inter";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/inter-tight";
 import "./globals.css";
 
 const siteUrl =
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#F7F5F0",
+  themeColor: "#F4E6CD",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

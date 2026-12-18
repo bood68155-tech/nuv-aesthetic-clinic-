@@ -19,14 +19,14 @@ For the site they were processed as follows:
 
 - The display pedestal was cut away and the chest cut closed with a cap mesh
   (`Cap`); the head mesh is named `Bust`.
-- Female: simplified to ~74k triangles with texture-seam borders locked.
-- Male: its texture atlas was very fragmented, so it was rebuilt as an ~80k
-  triangle mesh with a fresh UV atlas, and the colour was baked from the
-  full-resolution scan.
+- Both busts were rebuilt as ~40k-triangle meshes with a fresh UV atlas, and
+  the colour was baked from the full-resolution scan (the original atlases
+  were too fragmented to simplify cleanly).
 - Textures: 2048² WebP. Geometry: meshopt compression with quantised
   attributes (`EXT_meshopt_compression`, decoded by drei's `useGLTF`).
 
-Final sizes: ~1.5 MB (female) and ~2 MB (male).
+Final sizes: ~1 MB (female) and ~1.3 MB (male). The viewer renders on
+demand (only while the model is being rotated) with a standard material.
 
 The facial zone anchors (01–08), chin and crown heights in
 `FaceTreatment3D.tsx` were measured on these meshes from MediaPipe Face Mesh
