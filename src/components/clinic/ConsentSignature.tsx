@@ -192,7 +192,7 @@ export default function ConsentSignature({
 
   if (saved) {
     return (
-      <div className="overflow-hidden rounded-[1.75rem] border border-line bg-ivory">
+      <div className="overflow-hidden rounded-[6px] border border-line bg-ivory">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <span className="grid h-8 w-8 place-items-center rounded-full bg-sage/12 text-sage">
@@ -240,7 +240,7 @@ export default function ConsentSignature({
             </dl>
             {justSaved || storageWarning ? (
               <p
-                className="rounded-2xl border border-sage/20 bg-sage/8 px-4 py-3 text-xs leading-relaxed text-sage"
+                className="rounded-[6px] border border-sage/20 bg-sage/8 px-4 py-3 text-xs leading-relaxed text-sage"
                 role="status"
               >
                 {storageWarning
@@ -250,8 +250,8 @@ export default function ConsentSignature({
             ) : null}
           </div>
 
-          <div className="flex flex-col rounded-2xl border border-line bg-cream p-4">
-            <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-line-dark bg-ivory p-3">
+          <div className="flex flex-col rounded-[6px] border border-line bg-cream p-4">
+            <div className="flex flex-1 items-center justify-center rounded-[4px] border border-dashed border-line-dark bg-ivory p-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={saved.dataUrl}
@@ -284,7 +284,7 @@ export default function ConsentSignature({
   }
 
   return (
-    <div className="overflow-hidden rounded-[1.75rem] border border-line bg-ivory">
+    <div className="overflow-hidden rounded-[6px] border border-line bg-ivory">
       <div className="border-b border-line px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 text-sm font-semibold text-ink">
@@ -367,7 +367,7 @@ export default function ConsentSignature({
               <label
                 key={item.label}
                 className={cn(
-                  "flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3.5 text-[0.8125rem] leading-relaxed transition-colors",
+                  "flex cursor-pointer items-start gap-3 rounded-[6px] border px-4 py-3.5 text-[0.8125rem] leading-relaxed transition-colors",
                   item.checked
                     ? "border-ink/25 bg-cream"
                     : "border-line bg-cream/50 hover:border-line-dark",
@@ -411,7 +411,7 @@ export default function ConsentSignature({
             </div>
             <div
               className={cn(
-                "relative h-44 overflow-hidden rounded-2xl border bg-cream transition-colors sm:h-48",
+                "relative h-44 overflow-hidden rounded-[6px] border bg-cream transition-colors sm:h-48",
                 error && !hasInk
                   ? "border-clay/60"
                   : "border-line-dark focus-within:border-ink",
@@ -450,7 +450,7 @@ export default function ConsentSignature({
 
           {error ? (
             <p
-              className="mt-3 rounded-xl border border-clay/25 bg-clay/8 px-3.5 py-2.5 text-xs text-clay"
+              className="mt-3 rounded-[4px] border border-clay/25 bg-clay/8 px-3.5 py-2.5 text-xs text-clay"
               role="alert"
             >
               {error}

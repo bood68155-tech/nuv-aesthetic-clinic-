@@ -188,7 +188,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
             </dl>
           </div>
 
-          <aside className="flex flex-col justify-between overflow-hidden rounded-[2rem] bg-ink p-6 text-cream sm:p-8">
+          <aside className="flex flex-col justify-between overflow-hidden rounded-[6px] bg-ink p-6 text-cream sm:p-8">
             <div>
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-cream/50">
@@ -294,7 +294,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
               initialTab="packages"
             />
 
-            <aside className="flex flex-col rounded-[1.75rem] border border-line bg-sand/70 p-6">
+            <aside className="flex flex-col rounded-[6px] border border-line bg-sand/70 p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="eyebrow text-muted">Before your visit</p>
@@ -320,7 +320,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
                     <li key={item.id}>
                       <label
                         className={cn(
-                          "flex cursor-pointer items-start gap-3 rounded-2xl border px-3.5 py-3.5 text-xs leading-[1.65] transition-all duration-300",
+                          "flex cursor-pointer items-start gap-3 rounded-[6px] border px-3.5 py-3.5 text-xs leading-[1.65] transition-all duration-300",
                           checked
                             ? "border-ink/15 bg-ivory text-muted"
                             : "border-line bg-ivory/60 text-ink hover:border-ink/20",
@@ -374,7 +374,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
                 </div>
                 <p
                   className={cn(
-                    "mt-3 rounded-2xl border px-3.5 py-3 text-xs leading-relaxed",
+                    "mt-3 rounded-[6px] border px-3.5 py-3 text-xs leading-relaxed",
                     allPrepared
                       ? "border-sage/20 bg-sage/10 text-sage"
                       : "border-line bg-ivory/70 text-muted",
@@ -442,7 +442,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
                 ariaLabel={`Illustrative before and after comparison for ${patient.name}`}
               />
 
-              <article className="flex flex-col rounded-[1.75rem] border border-line bg-ivory p-6 sm:p-7">
+              <article className="flex flex-col rounded-[6px] border border-line bg-ivory p-6 sm:p-7">
                 <p className="eyebrow text-muted">Case notes · illustrative</p>
                 <h3 className="mt-3 font-display text-[2rem] font-medium leading-[1.02] tracking-[-0.045em] text-ink">
                   {caseItem.title}
@@ -472,7 +472,7 @@ export default function PatientPortal({ patient }: { patient: Patient }) {
                   </div>
                 </dl>
 
-                <blockquote className="mt-6 rounded-2xl border border-line bg-cream px-4 py-4">
+                <blockquote className="mt-6 rounded-[6px] border border-line bg-cream px-4 py-4">
                   <p className="font-display text-[1.05rem] font-medium leading-[1.45] tracking-[-0.02em] text-ink">
                     &ldquo;{caseItem.quote}&rdquo;
                   </p>

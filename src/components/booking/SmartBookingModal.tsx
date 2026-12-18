@@ -86,7 +86,7 @@ function SummaryCard({
   time: string;
 }) {
   return (
-    <aside className="hidden overflow-hidden rounded-[1.75rem] bg-ink text-cream lg:flex lg:flex-col">
+    <aside className="hidden overflow-hidden rounded-[6px] bg-ink text-cream lg:flex lg:flex-col">
       <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
         <span className="font-display text-lg font-semibold tracking-[-0.045em]">
           <NuvMark light />
@@ -161,7 +161,7 @@ function SummaryCard({
         </div>
 
         <div className="mt-auto pt-8">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.045] p-4">
+          <div className="rounded-[6px] border border-white/10 bg-white/[0.045] p-4">
             <div className="flex items-center justify-between gap-3 text-xs">
               <span className="text-cream/55">Consultation</span>
               <span className="font-medium text-cream">Complimentary</span>
@@ -439,7 +439,7 @@ export default function SmartBookingModal({
       "PRODID:-//NUV Aesthetics//Consultation Booking//EN",
       "CALSCALE:GREGORIAN",
       "BEGIN:VEVENT",
-      `UID:${reference}@nuvaesthetics.ch`,
+      `UID:${reference}@nuv-aesthetic-clinic.vercel.app`,
       `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").split(".")[0]}Z`,
       `DTSTART:${stamp(start)}`,
       `DTEND:${stamp(end)}`,
@@ -479,7 +479,7 @@ export default function SmartBookingModal({
         aria-modal="true"
         aria-labelledby="booking-title"
         tabIndex={-1}
-        className="relative z-10 flex max-h-[95dvh] w-full max-w-[1080px] flex-col overflow-hidden rounded-t-[2rem] border border-white/20 bg-cream shadow-[0_40px_120px_-30px_rgba(20,18,16,0.65)] outline-none sm:max-h-[92dvh] sm:rounded-[2rem]"
+        className="relative z-10 flex max-h-[95dvh] w-full max-w-[1080px] flex-col overflow-hidden rounded-t-[2rem] border border-white/20 bg-cream shadow-[0_40px_120px_-30px_rgba(20,18,16,0.65)] outline-none sm:max-h-[92dvh] sm:rounded-[6px]"
       >
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-7">
           <div className="flex items-center gap-3">
@@ -558,7 +558,7 @@ export default function SmartBookingModal({
                           aria-pressed={active}
                           onClick={() => handleTreatmentChange(item.id)}
                           className={cn(
-                            "group rounded-2xl border p-4 text-left transition-all duration-300",
+                            "group rounded-[6px] border p-4 text-left transition-all duration-300",
                             active
                               ? "border-ink bg-ivory shadow-[0_16px_36px_-28px_rgba(30,28,26,0.55)]"
                               : "border-line bg-ivory/45 hover:border-ink/25 hover:bg-ivory",
@@ -608,7 +608,7 @@ export default function SmartBookingModal({
                           aria-pressed={active}
                           onClick={() => handleDoctorChange(item.id)}
                           className={cn(
-                            "flex items-center gap-3 rounded-2xl border p-3 text-left transition-all duration-300",
+                            "flex items-center gap-3 rounded-[6px] border p-3 text-left transition-all duration-300",
                             active
                               ? "border-ink bg-ivory shadow-[0_16px_36px_-28px_rgba(30,28,26,0.55)]"
                               : "border-line bg-ivory/45 hover:border-ink/25 hover:bg-ivory",
@@ -670,7 +670,7 @@ export default function SmartBookingModal({
                             }));
                           }}
                           className={cn(
-                            "flex min-w-[4.5rem] shrink-0 flex-col items-center rounded-2xl border px-3 py-3 transition-all duration-300",
+                            "flex min-w-[4.5rem] shrink-0 flex-col items-center rounded-[6px] border px-3 py-3 transition-all duration-300",
                             active
                               ? "border-ink bg-ink text-cream"
                               : "border-line bg-ivory/45 text-ink hover:border-ink/25 hover:bg-ivory",
@@ -795,7 +795,7 @@ export default function SmartBookingModal({
                   preparation notes. It takes less than a minute.
                 </p>
 
-                <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border border-line bg-ivory px-4 py-3 text-xs text-muted lg:hidden">
+                <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[6px] border border-line bg-ivory px-4 py-3 text-xs text-muted lg:hidden">
                   <span className="font-semibold text-ink">
                     {treatment.name}
                   </span>
@@ -826,7 +826,7 @@ export default function SmartBookingModal({
                           }));
                         }}
                         autoComplete="name"
-                        placeholder="e.g. Anna Müller"
+                        placeholder="e.g. Sara Haddad"
                         aria-invalid={Boolean(inputError("name"))}
                         aria-describedby={
                           inputError("name") ? "booking-name-error" : undefined
@@ -894,7 +894,7 @@ export default function SmartBookingModal({
                           }));
                         }}
                         autoComplete="tel"
-                        placeholder="+41 79 000 00 00"
+                        placeholder="+970 59 000 0000"
                         aria-invalid={Boolean(inputError("phone"))}
                         aria-describedby={
                           inputError("phone")
@@ -931,7 +931,7 @@ export default function SmartBookingModal({
                     </div>
                   </div>
 
-                  <div className="mt-7 rounded-[1.5rem] border border-line bg-sand/65 p-5 sm:p-6">
+                  <div className="mt-7 rounded-[6px] border border-line bg-sand/65 p-5 sm:p-6">
                     <div className="flex items-start gap-3">
                       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/10 bg-ivory text-ink">
                         <ShieldCheck size={17} strokeWidth={1.7} />
@@ -960,7 +960,7 @@ export default function SmartBookingModal({
                       ))}
                     </ul>
 
-                    <div className="mt-5 rounded-2xl border border-clay/15 bg-clay/[0.055] px-4 py-3 text-xs leading-relaxed text-clay">
+                    <div className="mt-5 rounded-[6px] border border-clay/15 bg-clay/[0.055] px-4 py-3 text-xs leading-relaxed text-clay">
                       Laser &amp; skin treatments: please arrive with clean,
                       product-free skin and avoid sun exposure or active tans
                       for two weeks beforehand. If you are unsure about a
@@ -1076,7 +1076,7 @@ export default function SmartBookingModal({
                 <span className="font-medium text-ink">{email.trim()}</span>.
               </p>
 
-              <div className="mt-7 overflow-hidden rounded-[1.5rem] border border-line bg-ivory text-left">
+              <div className="mt-7 overflow-hidden rounded-[6px] border border-line bg-ivory text-left">
                 <div className="grid gap-5 border-b border-line px-5 py-5 sm:grid-cols-[1.2fr_1fr] sm:px-6">
                   <div>
                     <p className="eyebrow text-muted">Your visit</p>
@@ -1147,7 +1147,7 @@ export default function SmartBookingModal({
                 ) : null}
               </div>
 
-              <div className="mt-5 rounded-2xl border border-line bg-sand/55 px-5 py-4 text-left">
+              <div className="mt-5 rounded-[6px] border border-line bg-sand/55 px-5 py-4 text-left">
                 <p className="text-xs font-semibold text-ink">
                   Before you arrive
                 </p>

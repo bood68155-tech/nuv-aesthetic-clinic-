@@ -60,7 +60,7 @@ const FaceTreatment3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="grid h-[420px] place-items-center rounded-[1.75rem] border border-line bg-ivory">
+      <div className="grid h-[420px] place-items-center rounded-[6px] border border-line bg-ivory">
         <p className="eyebrow animate-pulse text-muted">
           Preparing 3D treatment studio
         </p>
@@ -196,7 +196,7 @@ function DemoGate({
 
   return (
     <main className="min-h-screen bg-cream p-3 sm:p-5">
-      <div className="mx-auto grid min-h-[calc(100dvh-1.5rem)] max-w-[1520px] grid-cols-1 overflow-hidden rounded-[2rem] border border-line bg-ivory sm:min-h-[calc(100dvh-2.5rem)] lg:grid-cols-[1.04fr_0.96fr]">
+      <div className="mx-auto grid min-h-[calc(100dvh-1.5rem)] max-w-[1520px] grid-cols-1 overflow-hidden rounded-[6px] border border-line bg-ivory sm:min-h-[calc(100dvh-2.5rem)] lg:grid-cols-[1.04fr_0.96fr]">
         <div className="relative hidden min-h-[700px] lg:block">
           <Image
             loader={unsplashLoader}
@@ -217,7 +217,7 @@ function DemoGate({
             </span>
           </div>
           <div className="absolute inset-x-0 bottom-0 p-8 xl:p-12">
-            <p className="eyebrow text-cream/50">NUV Aesthetics · Zürich</p>
+            <p className="eyebrow text-cream/50">NUV Aesthetics · Gaza</p>
             <p className="mt-4 max-w-xl font-display text-[2.8rem] font-medium leading-[0.98] tracking-[-0.045em] text-cream xl:text-[3.4rem]">
               A calmer way to run the clinic day.
             </p>
@@ -274,13 +274,13 @@ function DemoGate({
                       aria-pressed={active}
                       onClick={() => onSelectDoctor(item.id)}
                       className={cn(
-                        "flex w-full items-center gap-3 rounded-2xl border p-2.5 pr-4 text-left transition-all duration-300",
+                        "flex w-full items-center gap-3 rounded-[6px] border p-2.5 pr-4 text-left transition-all duration-300",
                         active
                           ? "border-ink bg-cream shadow-[0_16px_36px_-28px_rgba(30,28,26,0.55)]"
                           : "border-line bg-cream/40 hover:border-ink/20 hover:bg-cream",
                       )}
                     >
-                      <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-line bg-sand">
+                      <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[4px] border border-line bg-sand">
                         <Image
                           src={item.image}
                           alt=""
@@ -521,7 +521,7 @@ function Dashboard({
         onClick={() => setSection(item.id)}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "group flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-sm font-medium transition-all duration-300",
+          "group flex w-full items-center gap-3 rounded-[6px] px-3.5 py-3 text-left text-sm font-medium transition-all duration-300",
           active
             ? "bg-ink text-cream shadow-[0_16px_32px_-22px_rgba(30,28,26,0.7)]"
             : "text-muted hover:bg-sand hover:text-ink",
@@ -573,7 +573,7 @@ function Dashboard({
         </nav>
 
         <div className="mt-auto space-y-3 pt-6">
-          <div className="rounded-2xl border border-line bg-cream p-3.5">
+          <div className="rounded-[6px] border border-line bg-cream p-3.5">
             <div className="flex items-center gap-3">
               <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-line bg-sand">
                 <Image
@@ -602,14 +602,14 @@ function Dashboard({
           <button
             type="button"
             onClick={onExit}
-            className="flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left text-xs font-medium text-muted transition-colors hover:bg-sand hover:text-ink"
+            className="flex w-full items-center gap-2.5 rounded-[6px] px-3.5 py-2.5 text-left text-xs font-medium text-muted transition-colors hover:bg-sand hover:text-ink"
           >
             <LogOut size={14} strokeWidth={1.8} />
             Exit demo workspace
           </button>
           <Link
             href="/"
-            className="flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs font-medium text-muted transition-colors hover:bg-sand hover:text-ink"
+            className="flex w-full items-center gap-2.5 rounded-[6px] px-3.5 py-2.5 text-xs font-medium text-muted transition-colors hover:bg-sand hover:text-ink"
           >
             <ArrowLeft size={14} strokeWidth={1.8} />
             Back to website
@@ -686,7 +686,7 @@ function Dashboard({
               </div>
 
               <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-[1.6rem] bg-ink p-5 text-cream sm:p-6">
+                <div className="rounded-[6px] bg-ink p-5 text-cream sm:p-6">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-cream/50">
                       Today&apos;s appointments
@@ -701,7 +701,7 @@ function Dashboard({
                   </p>
                 </div>
 
-                <div className="rounded-[1.6rem] border border-line bg-ivory p-5 sm:p-6">
+                <div className="rounded-[6px] border border-line bg-ivory p-5 sm:p-6">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-muted">
                       Patients under care
@@ -716,7 +716,7 @@ function Dashboard({
                   </p>
                 </div>
 
-                <div className="rounded-[1.6rem] border border-line bg-ivory p-5 sm:p-6">
+                <div className="rounded-[6px] border border-line bg-ivory p-5 sm:p-6">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-muted">
                       Sessions remaining
@@ -734,7 +734,7 @@ function Dashboard({
 
                 <div
                   className={cn(
-                    "rounded-[1.6rem] border p-5 sm:p-6",
+                    "rounded-[6px] border p-5 sm:p-6",
                     lowStockItems.length > 0
                       ? "border-clay/20 bg-clay/[0.045]"
                       : "border-line bg-ivory",
@@ -769,7 +769,7 @@ function Dashboard({
               </div>
 
               <div className="mt-6 grid gap-6 xl:grid-cols-[1.42fr_0.58fr]">
-                <section className="overflow-hidden rounded-[1.75rem] border border-line bg-ivory">
+                <section className="overflow-hidden rounded-[6px] border border-line bg-ivory">
                   <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line px-5 py-5 sm:px-6">
                     <div>
                       <p className="eyebrow text-muted">Live from the clinic</p>
@@ -790,7 +790,7 @@ function Dashboard({
                 </section>
 
                 <div className="space-y-6">
-                  <section className="rounded-[1.75rem] bg-ink p-6 text-cream">
+                  <section className="rounded-[6px] bg-ink p-6 text-cream">
                     <div className="flex items-center justify-between gap-3">
                       <p className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-cream/50">
                         {focusAppointment.status === "In treatment"
@@ -812,7 +812,7 @@ function Dashboard({
                         <p className="mt-4 border-t border-cream/10 pt-4 text-xs leading-relaxed text-cream/55">
                           {focusAppointment.note}
                         </p>
-                        <p className="mt-4 rounded-2xl border border-cream/10 bg-white/[0.045] p-3.5 text-xs leading-relaxed text-cream/70">
+                        <p className="mt-4 rounded-[6px] border border-cream/10 bg-white/[0.045] p-3.5 text-xs leading-relaxed text-cream/70">
                           {focusPatient.careNote}
                         </p>
                         <Link
@@ -826,7 +826,7 @@ function Dashboard({
                     ) : null}
                   </section>
 
-                  <section className="rounded-[1.75rem] border border-line bg-ivory p-6">
+                  <section className="rounded-[6px] border border-line bg-ivory p-6">
                     <p className="eyebrow text-muted">Quick actions</p>
                     <div className="mt-3 divide-y divide-line">
                       {[
@@ -954,7 +954,7 @@ function Dashboard({
                   return (
                     <div
                       key={stat.label}
-                      className="flex items-center gap-4 rounded-2xl border border-line bg-ivory px-5 py-4"
+                      className="flex items-center gap-4 rounded-[6px] border border-line bg-ivory px-5 py-4"
                     >
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-cream">
                         <Icon size={16} strokeWidth={1.7} className={stat.tone} />
@@ -972,7 +972,7 @@ function Dashboard({
                 })}
               </div>
 
-              <section className="mt-5 overflow-hidden rounded-[1.75rem] border border-line bg-ivory">
+              <section className="mt-5 overflow-hidden rounded-[6px] border border-line bg-ivory">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4 sm:px-6">
                   <p className="text-sm font-semibold text-ink">
                     {scheduleDoctor === "all"
@@ -1031,7 +1031,7 @@ function Dashboard({
                 </label>
               </div>
 
-              <section className="mt-7 overflow-hidden rounded-[1.75rem] border border-line bg-ivory">
+              <section className="mt-7 overflow-hidden rounded-[6px] border border-line bg-ivory">
                 <div className="hidden grid-cols-12 gap-4 border-b border-line bg-cream/50 px-6 py-3 text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-muted xl:grid">
                   <span className="col-span-3">Patient</span>
                   <span className="col-span-3">Focus areas</span>
@@ -1191,7 +1191,7 @@ function Dashboard({
                 </div>
               </div>
 
-              <div className="mt-7 rounded-[1.75rem] border border-line bg-ivory p-5 sm:p-6">
+              <div className="mt-7 rounded-[6px] border border-line bg-ivory p-5 sm:p-6">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div>
                     <p className="field-label">Patient in focus</p>
@@ -1217,7 +1217,7 @@ function Dashboard({
                       })}
                     </div>
                   </div>
-                  <div className="rounded-2xl border border-line bg-cream px-4 py-3 lg:max-w-xs">
+                  <div className="rounded-[6px] border border-line bg-cream px-4 py-3 lg:max-w-xs">
                     <p className="text-xs font-semibold text-ink">
                       {studioPatient.name} · {studioPatient.id}
                     </p>
@@ -1257,7 +1257,7 @@ function Dashboard({
 
       {toast ? (
         <div
-          className="fixed bottom-5 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-start gap-3 rounded-2xl border border-ink/10 bg-ink px-4 py-3.5 text-xs leading-relaxed text-cream shadow-[0_24px_60px_-20px_rgba(20,18,16,0.6)] sm:left-auto sm:right-6 sm:translate-x-0"
+          className="fixed bottom-5 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-start gap-3 rounded-[6px] border border-ink/10 bg-ink px-4 py-3.5 text-xs leading-relaxed text-cream shadow-[0_24px_60px_-20px_rgba(20,18,16,0.6)] sm:left-auto sm:right-6 sm:translate-x-0"
           role="status"
           aria-live="polite"
         >

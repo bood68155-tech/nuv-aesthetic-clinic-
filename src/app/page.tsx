@@ -485,7 +485,7 @@ export default function HomePage() {
                 {
                   content: (
                     <span className="text-[0.34em] tracking-[-0.03em]">
-                      in Zürich, Bahnhofstrasse
+                      by NUV® Studio · Gaza
                     </span>
                   ),
                   className: "pl-[16%] pt-3 sm:pl-[22%]",
@@ -539,7 +539,7 @@ export default function HomePage() {
                 "personal",
                 "plan",
               ]}
-              text="Welcome to NUV Aesthetics — your doctor-led clinic for laser, dermatology and aesthetic medicine in Zürich. We combine medical precision with a quieter kind of beauty: every treatment begins with your skin, follows a personal plan and aims for results that look like you on your best day."
+              text="Welcome to NUV Aesthetics — your doctor-led clinic for laser, dermatology and aesthetic medicine — a concept clinic by NUV® Studio. We combine medical precision with a quieter kind of beauty: every treatment begins with your skin, follows a personal plan and aims for results that look like you on your best day."
             />
             <div className="mt-20 h-px w-full bg-ink/50 md:mt-28" />
             <div className="grid gap-8 pt-8 sm:grid-cols-3">
@@ -855,7 +855,7 @@ export default function HomePage() {
             </div>
 
             <p className="mt-6 max-w-2xl text-xs leading-relaxed text-muted">
-              Prices in CHF, including VAT. Packages are valid for six months
+              Prices in US dollars, for demonstration. Packages are valid for six months
               unless your doctor advises otherwise. Final recommendations are
               made after your consultation.
             </p>
@@ -1288,7 +1288,7 @@ export default function HomePage() {
             </div>
             <div className="flex flex-col gap-2 border-t border-ink/60 pt-5 text-[0.6875rem] uppercase sm:flex-row sm:items-center sm:justify-between">
               <p>Demo experience · Not for medical use</p>
-              <p>Zürich · Switzerland</p>
+              <p>NUV® Studio · Gaza, Palestine</p>
             </div>
           </div>
         </div>

@@ -6,12 +6,13 @@ export function cn(
   return values.filter(Boolean).join(" ");
 }
 
-const numberFormatter = new Intl.NumberFormat("en-CH", {
+const numberFormatter = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
 
+/** Demo prices are shown in US dollars (name kept for existing imports). */
 export function formatCHF(value: number): string {
-  return `CHF ${numberFormatter.format(value)}`;
+  return `$${numberFormatter.format(value)}`;
 }
 
 export function initials(name: string): string {
@@ -78,7 +79,12 @@ export interface BookingDay {
 }
 
 /** Returns the next `count` bookable days, skipping Sundays. */
-export function getUpcomingDays(count = 6, from: Date = new Date()): BookingDay[] {
+export function getUpcomingDays(
+  count = 6,
+  from: Date = new Date(),
+  locale: "en" | "ar" = "en",
+): BookingDay[] {
+  const tag = locale === "ar" ? "ar-u-nu-latn" : "en-GB";
   const days: BookingDay[] = [];
   const cursor = new Date(from);
   cursor.setHours(12, 0, 0, 0);
@@ -94,15 +100,22 @@ export function getUpcomingDays(count = 6, from: Date = new Date()): BookingDay[
           String(date.getMonth() + 1).padStart(2, "0") +
           "-" +
           String(date.getDate()).padStart(2, "0"),
-        weekday: new Intl.DateTimeFormat("en-GB", { weekday: "short" }).format(
-          date,
-        ),
+        weekday: new Intl.DateTimeFormat(tag, {
+          weekday: locale === "ar" ? "long" : "short",
+        }).format(date),
         day: String(date.getDate()).padStart(2, "0"),
-        month: new Intl.DateTimeFormat("en-GB", { month: "short" }).format(date),
-        monthLong: new Intl.DateTimeFormat("en-GB", { month: "long" }).format(
-          date,
-        ),
-        fullDate: formatLongDate(date),
+        month: new Intl.DateTimeFormat(tag, {
+          month: locale === "ar" ? "long" : "short",
+        }).format(date),
+        monthLong: new Intl.DateTimeFormat(tag, { month: "long" }).format(date),
+        fullDate:
+          locale === "ar"
+            ? new Intl.DateTimeFormat(tag, {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              }).format(date)
+            : formatLongDate(date),
         date,
       });
     }

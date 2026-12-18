@@ -529,7 +529,7 @@ export async function listTreatmentLogs(
     ? await pool.query<TreatmentLogRow>(
         `SELECT id::text AS id, patient_id, zone_id, zone_label, zone_index, mode,
                 dose, unit, notes,
-                to_char(logged_at AT TIME ZONE 'Europe/Zurich', 'HH24:MI') AS time_label,
+                to_char(logged_at AT TIME ZONE 'Asia/Hebron', 'HH24:MI') AS time_label,
                 logged_at
          FROM treatment_logs_3d
          WHERE patient_id = $1
@@ -539,7 +539,7 @@ export async function listTreatmentLogs(
     : await pool.query<TreatmentLogRow>(
         `SELECT id::text AS id, patient_id, zone_id, zone_label, zone_index, mode,
                 dose, unit, notes,
-                to_char(logged_at AT TIME ZONE 'Europe/Zurich', 'HH24:MI') AS time_label,
+                to_char(logged_at AT TIME ZONE 'Asia/Hebron', 'HH24:MI') AS time_label,
                 logged_at
          FROM treatment_logs_3d
          ORDER BY logged_at DESC
@@ -751,7 +751,7 @@ export async function createTreatmentLog(
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
      RETURNING id::text AS id, patient_id, zone_id, zone_label, zone_index, mode,
                dose, unit, notes,
-               to_char(logged_at AT TIME ZONE 'Europe/Zurich', 'HH24:MI') AS time_label,
+               to_char(logged_at AT TIME ZONE 'Asia/Hebron', 'HH24:MI') AS time_label,
                logged_at`,
     [patientId, zoneId, zoneLabel, zoneIndex, mode, dose, MODE_LIMITS[mode].unit, notes],
   );

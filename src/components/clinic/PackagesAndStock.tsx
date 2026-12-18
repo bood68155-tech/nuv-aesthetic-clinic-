@@ -188,7 +188,7 @@ export default function PackagesAndStock({
   };
 
   return (
-    <section className="overflow-hidden rounded-[1.75rem] border border-line bg-ivory">
+    <section className="overflow-hidden rounded-[6px] border border-line bg-ivory">
       {(showTabs || notice) && (
         <div className="border-b border-line px-4 pt-4 sm:px-6">
           {showTabs ? (
@@ -269,7 +269,7 @@ export default function PackagesAndStock({
 
           {notice ? (
             <div
-              className="mb-4 flex items-start gap-2.5 rounded-2xl border border-ink/10 bg-sand px-4 py-3 text-xs leading-relaxed text-ink"
+              className="mb-4 flex items-start gap-2.5 rounded-[6px] border border-ink/10 bg-sand px-4 py-3 text-xs leading-relaxed text-ink"
               role="status"
               aria-live="polite"
             >

@@ -5,7 +5,7 @@ import "@fontsource-variable/inter-tight";
 import "./globals.css";
 
 const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://nuv-aesthetics.ch";
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://nuv-aesthetic-clinic.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -14,17 +14,17 @@ export const metadata: Metadata = {
     template: "%s — NUV Aesthetics",
   },
   description:
-    "NUV Aesthetics is a doctor-led laser, dermatology and aesthetic clinic in Zürich. Considered protocols, medical-grade technology and quietly precise care — under NUV® Studio.",
+    "NUV Aesthetics is a doctor-led laser, dermatology and aesthetic clinic concept by NUV® Studio. Considered protocols, medical-grade technology and quietly precise care — under NUV® Studio.",
   applicationName: "NUV Aesthetics",
   keywords: [
     "NUV Aesthetics",
-    "laser hair removal Zürich",
+    "laser hair removal",
     "pico laser",
     "dermatology clinic",
     "dermal fillers",
     "Botox",
     "medical facials",
-    "aesthetic clinic Zürich",
+    "aesthetic clinic",
   ],
   authors: [{ name: "NUV® Studio" }],
   openGraph: {
@@ -32,14 +32,14 @@ export const metadata: Metadata = {
     description:
       "Doctor-led laser, dermatology and aesthetic care. A calm, evidence-first clinic under NUV® Studio.",
     type: "website",
-    locale: "en_CH",
+    locale: "en_US",
     siteName: "NUV Aesthetics",
     images: [
       {
-        url: "/images/hero-treatment.webp",
-        width: 1800,
-        height: 1350,
-        alt: "A calm medical facial treatment at NUV Aesthetics",
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "NUV Aesthetics — Clinic for Aesthetics and Dermatology",
       },
     ],
   },
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     title: "NUV Aesthetics — Precision Dermatology, Laser & Aesthetic Care",
     description:
       "Doctor-led laser, dermatology and aesthetic care. A calm, evidence-first clinic under NUV® Studio.",
-    images: ["/images/hero-treatment.webp"],
+    images: ["/og-image.jpg"],
   },
   robots: {
     index: true,

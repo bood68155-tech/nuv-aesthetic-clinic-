@@ -835,7 +835,7 @@ export default function FaceTreatment3D({
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-[1.75rem] border border-line bg-ivory",
+        "overflow-hidden rounded-[6px] border border-line bg-ivory",
         className,
       )}
       aria-label="3D facial treatment map"
@@ -1073,7 +1073,7 @@ export default function FaceTreatment3D({
                     aria-pressed={active}
                     onClick={() => handleModeChange(item.id)}
                     className={cn(
-                      "flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 text-xs font-semibold transition-all duration-300",
+                      "flex flex-col items-center gap-1.5 rounded-[6px] border px-2 py-3 text-xs font-semibold transition-all duration-300",
                       active
                         ? "border-ink bg-ink text-cream shadow-[0_14px_28px_-20px_rgba(30,28,26,0.6)]"
                         : "border-line bg-cream/50 text-ink hover:border-ink/25 hover:bg-cream",
@@ -1132,7 +1132,7 @@ export default function FaceTreatment3D({
 
           {error ? (
             <p
-              className="mt-2 rounded-xl border border-clay/25 bg-clay/8 px-3.5 py-2.5 text-xs text-clay"
+              className="mt-2 rounded-[4px] border border-clay/25 bg-clay/8 px-3.5 py-2.5 text-xs text-clay"
               role="alert"
             >
               {error}
@@ -1140,7 +1140,7 @@ export default function FaceTreatment3D({
           ) : null}
           {lastLogged ? (
             <p
-              className="mt-3 flex items-start gap-2 rounded-xl border border-sage/20 bg-sage/8 px-3.5 py-2.5 text-xs leading-relaxed text-sage"
+              className="mt-3 flex items-start gap-2 rounded-[4px] border border-sage/20 bg-sage/8 px-3.5 py-2.5 text-xs leading-relaxed text-sage"
               role="status"
               aria-live="polite"
             >
@@ -1181,7 +1181,7 @@ export default function FaceTreatment3D({
         </div>
 
         {entries.length === 0 ? (
-          <div className="mt-4 flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-dark bg-ivory/60 px-5 py-8 text-center">
+          <div className="mt-4 flex flex-col items-center justify-center rounded-[6px] border border-dashed border-line-dark bg-ivory/60 px-5 py-8 text-center">
             <span className="grid h-10 w-10 place-items-center rounded-full border border-line bg-cream text-muted">
               <ScanFace size={18} strokeWidth={1.6} />
             </span>
@@ -1199,7 +1199,7 @@ export default function FaceTreatment3D({
             {entries.map((entry) => (
               <li
                 key={entry.id}
-                className="flex items-start gap-3 rounded-2xl border border-line bg-ivory px-4 py-3.5"
+                className="flex items-start gap-3 rounded-[6px] border border-line bg-ivory px-4 py-3.5"
               >
                 <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-[0.5625rem] font-semibold tabular-nums text-cream">
                   {entry.zoneIndex}

@@ -57,7 +57,7 @@ export default function NotFound() {
             </div>
           </div>
           <div className="hidden lg:col-span-4 lg:block">
-            <div className="rounded-[1.75rem] border border-line bg-sand p-7">
+            <div className="rounded-[6px] border border-line bg-sand p-7">
               <p className="eyebrow text-muted">Patient portals</p>
               <ul className="mt-4 space-y-2.5">
                 {[
@@ -69,7 +69,7 @@ export default function NotFound() {
                   <li key={id}>
                     <Link
                       href={`/patient/${id}`}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-ivory px-4 py-3 text-sm text-ink transition-colors hover:border-ink/25"
+                      className="flex items-center justify-between gap-3 rounded-[6px] border border-line bg-ivory px-4 py-3 text-sm text-ink transition-colors hover:border-ink/25"
                     >
                       <span>{name}</span>
                       <span className="text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-muted">

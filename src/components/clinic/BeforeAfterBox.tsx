@@ -47,7 +47,7 @@ export interface BeforeAfterBoxProps {
 function SliderSkeleton() {
   return (
     <div
-      className="relative aspect-[5/4] w-full animate-pulse overflow-hidden rounded-[1.5rem] bg-sand-deep max-sm:aspect-[4/5]"
+      className="relative aspect-[5/4] w-full animate-pulse overflow-hidden rounded-[4px] bg-sand-deep max-sm:aspect-[4/5]"
       aria-hidden="true"
     >
       <div className="absolute inset-0 grid place-items-center">
@@ -72,7 +72,7 @@ function FallbackComparator({
   const [position, setPosition] = useState(52);
 
   return (
-    <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[1.5rem] bg-sand-deep max-sm:aspect-[4/5]">
+    <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[4px] bg-sand-deep max-sm:aspect-[4/5]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={afterSrc}
