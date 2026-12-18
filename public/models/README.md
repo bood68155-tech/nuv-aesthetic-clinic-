@@ -4,36 +4,30 @@
 head-and-shoulders portraits used by the 3D treatment studio
 (`src/components/3d/FaceTreatment3D.tsx`):
 
-- **Female**: fair skin with light freckles, light-blue eyes, nude-pink lips,
-  black hair slicked back into a messy high bun with parted curtain bangs and
-  face-framing wisps, gold hoop earrings and a black roll-neck top.
-- **Male**: lean face with a defined jaw, grey-blue eyes, light stubble, a
-  short dark textured cut with a soft swept fringe, and a heather-grey T-shirt.
+- **Female**: fair skin, light-blue eyes, blonde hair in a high messy bun with
+  loose face-framing strands.
+- **Male**: light-brown textured hair, blue eyes and light stubble.
 
-They are original characters (not likenesses of real people).
+They are original characters generated from AI-made concept images (not
+likenesses of real people), converted to 3D with an image-to-3D service.
+Check that service's licence terms before reusing the models elsewhere.
 
-## Source and licence
+## Web optimisation
 
-The bodies, skin texture, eyes, brows, lashes and T-shirt were baked from the
-MakeHuman assets exported by
-[kblood/CharacterCreator](https://github.com/kblood/CharacterCreator)
-(`output/base_body.glb`, `clothing_tshirt.glb`), released under **CC0 1.0**
-(public domain): free for commercial use, no attribution required.
-The hair, bun, roll-neck collar, earrings and fabric/strand textures were
-generated procedurally for this project.
+The raw exports were ~65 MB each (1.2–1.5 M triangles, 4K PNG texture).
+For the site they were processed as follows:
 
-## What the bake does
+- The display pedestal was cut away and the chest cut closed with a cap mesh
+  (`Cap`); the head mesh is named `Bust`.
+- Female: simplified to ~74k triangles with texture-seam borders locked.
+- Male: its texture atlas was very fragmented, so it was rebuilt as an ~80k
+  triangle mesh with a fresh UV atlas, and the colour was baked from the
+  full-resolution scan.
+- Textures: 2048² WebP. Geometry: meshopt compression with quantised
+  attributes (`EXT_meshopt_compression`, decoded by drei's `useGLTF`).
 
-- Applies MakeHuman macro and face morphs for model-like features.
-- Poses the arms from the A-pose into a relaxed hang using the skeleton, then
-  cuts the portrait with one chest plane and closes the cut.
-- Subdivides and smooths the skin on the position-welded surface (UVs
-  interpolated), with welded normals, so UV seams never show cracks.
-- Builds solid, opaque hair: the scalp cut cleanly along a smooth hairline,
-  pushed out into a full volume with a closed rim (no see-through gaps or
-  shaved-looking edges), a coiled bun, and fringe/bang locks laid on the face.
-- Bakes colour into the textures: skin tone, freckles or stubble, lip tint,
-  iris colour and a darkened scalp under the hairline.
+Final sizes: ~1.5 MB (female) and ~2 MB (male).
 
-The facial zone anchors (01–08) in `FaceTreatment3D.tsx` were measured on these
-meshes (eye centres and the front profile), in model-space metres.
+The facial zone anchors (01–08), chin and crown heights in
+`FaceTreatment3D.tsx` were measured on these meshes from MediaPipe Face Mesh
+landmarks on an orthographic front render, in model-space metres.

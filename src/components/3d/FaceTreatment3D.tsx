@@ -144,62 +144,70 @@ const SCULPT_MODELS: ReadonlyArray<{
     id: "female",
     symbol: "♀",
     label: "Female Model",
-    caption: "Realistic portrait · blonde, hair tied back",
+    caption: "Realistic portrait · blonde, high messy bun",
   },
   {
     id: "male",
     symbol: "♂",
     label: "Male Model",
-    caption: "Realistic portrait · blond, short hair",
+    caption: "Realistic portrait · light-brown hair, light stubble",
   },
 ];
 
 /**
  * Both busts are normalised to the same crown-to-chin head height and the
  * same crown line, so the faces read at an identical size when toggling and
- * the 01–08 markers land in the same part of the frame.
+ * the 01–08 markers land in the same part of the frame. The crown is the top
+ * of the skull (twice the chin-to-eye distance), not the top of the hair, so
+ * the female bun sits above the line without shrinking her face.
  */
-const HEAD_HEIGHT = 1.75;
-const CROWN_Y = 1.22;
-const ORBIT_TARGET_Y = -0.26;
+const HEAD_HEIGHT = 1.5;
+const CROWN_Y = 0.66;
+const ORBIT_TARGET_Y = -0.42;
 
 interface SculptModelConfig {
   url: string;
-  /** Lowest point of the chin in model space (front profile). */
+  /** Lowest point of the chin (menton) in model space. */
   chinY: number;
+  /** Top of the skull in model space, excluding hair volume. */
+  crownY: number;
   /** Zone anchors in model space (x, y on the face; z is ray-probed). */
   anchors: ReadonlyArray<{ x: number; y: number }>;
 }
 
-// Anchors are measured on each bust in model space (metres): the eye centres,
-// the front profile (glabella, nose, lips, menton) and lateral landmarks.
+// Anchors were measured on each bust in model space (metres) from MediaPipe
+// Face Mesh landmarks detected on an orthographic front render: forehead
+// (151), glabella (9/168), lateral canthus (33), malar, nasolabial fold
+// (alar base to mouth corner), lips (13/14), jaw (365) and chin (199).
 const SCULPT_CONFIGS: Record<SculptGender, SculptModelConfig> = {
   female: {
     url: "/models/female-bust.glb",
-    chinY: 1.5826,
+    chinY: 0.4815,
+    crownY: 0.9113,
     anchors: [
-      { x: 0, y: 1.7364 }, // 01 forehead
-      { x: 0, y: 1.7056 }, // 02 glabella · between the brows
-      { x: -0.057, y: 1.6906 }, // 03 periorbital · lateral canthus
-      { x: 0.045, y: 1.6646 }, // 04 mid-face · malar
-      { x: 0.028, y: 1.6366 }, // 05 nasolabial fold
-      { x: 0, y: 1.6286 }, // 06 lips
-      { x: 0.052, y: 1.6046 }, // 07 jawline
-      { x: 0, y: 1.5866 }, // 08 chin
+      { x: 0, y: 0.7688 }, // 01 forehead
+      { x: 0, y: 0.7175 }, // 02 glabella · between the brows
+      { x: -0.0983, y: 0.7005 }, // 03 periorbital · lateral canthus
+      { x: 0.0962, y: 0.655 }, // 04 mid-face · malar
+      { x: 0.0487, y: 0.5897 }, // 05 nasolabial fold
+      { x: 0, y: 0.5629 }, // 06 lips
+      { x: 0.0944, y: 0.5248 }, // 07 jawline
+      { x: 0, y: 0.5013 }, // 08 chin
     ],
   },
   male: {
     url: "/models/male-bust.glb",
-    chinY: 1.7636,
+    chinY: 0.3266,
+    crownY: 0.9286,
     anchors: [
-      { x: 0, y: 1.9425 },
-      { x: 0, y: 1.9066 },
-      { x: -0.0587, y: 1.8916 },
-      { x: 0.0467, y: 1.8656 },
-      { x: 0.028, y: 1.8266 },
-      { x: 0, y: 1.8176 },
-      { x: 0.055, y: 1.7856 },
-      { x: 0, y: 1.7796 },
+      { x: 0, y: 0.7146 },
+      { x: 0, y: 0.6539 },
+      { x: -0.1211, y: 0.6299 },
+      { x: 0.1231, y: 0.5747 },
+      { x: 0.0678, y: 0.4879 },
+      { x: 0, y: 0.443 },
+      { x: 0.129, y: 0.4025 },
+      { x: 0, y: 0.3564 },
     ],
   },
 };
@@ -238,7 +246,28 @@ function probeGeometry(geometry: THREE.BufferGeometry) {
 interface PreparedSculpt {
   object: THREE.Object3D;
   materials: THREE.Material[];
+  geometries: THREE.BufferGeometry[];
   zones: ZonePoint[];
+}
+
+/** Copy a (possibly quantised / normalised) geometry into Float32 attributes. */
+function toFloatGeometry(source: THREE.BufferGeometry) {
+  const geometry = new THREE.BufferGeometry();
+  for (const name of Object.keys(source.attributes)) {
+    const attribute = source.getAttribute(name) as THREE.BufferAttribute;
+    const array = new Float32Array(attribute.count * attribute.itemSize);
+    for (let i = 0; i < attribute.count; i += 1) {
+      for (let c = 0; c < attribute.itemSize; c += 1) {
+        array[i * attribute.itemSize + c] = attribute.getComponent(i, c);
+      }
+    }
+    geometry.setAttribute(name, new THREE.BufferAttribute(array, attribute.itemSize));
+  }
+  if (source.index) geometry.setIndex(source.index.clone());
+  if (geometry.getAttribute("normal")) {
+    geometry.getAttribute("normal").needsUpdate = true;
+  }
+  return geometry;
 }
 
 /**
@@ -274,10 +303,32 @@ function prepareSculpt(
   const config = SCULPT_CONFIGS[gender];
   const object = gltf.scene.clone(true);
   const materials: THREE.Material[] = [];
+  const geometries: THREE.BufferGeometry[] = [];
+
+  // The GLBs are meshopt-compressed with quantised positions, which glTF
+  // undoes with a scale/offset on each node. Bake that transform into float
+  // geometry so the bust lives in plain model-space metres (what the anchors
+  // and the ray probe expect).
+  object.updateMatrixWorld(true);
+  const meshes: THREE.Mesh[] = [];
+  object.traverse((child) => {
+    if (child instanceof THREE.Mesh) meshes.push(child);
+  });
+  for (const mesh of meshes) {
+    const baked = toFloatGeometry(mesh.geometry as THREE.BufferGeometry);
+    baked.applyMatrix4(mesh.matrixWorld);
+    mesh.geometry = baked;
+    geometries.push(baked);
+    object.attach(mesh);
+    mesh.position.set(0, 0, 0);
+    mesh.quaternion.identity();
+    mesh.scale.set(1, 1, 1);
+  }
 
   let geometry: THREE.BufferGeometry | null = null;
   object.traverse((child) => {
     if (!(child instanceof THREE.Mesh)) return;
+    child.frustumCulled = false;
     child.castShadow = false;
     child.receiveShadow = false;
     // Clone so the per-model tuning never leaks into the shared GLTF cache.
@@ -288,21 +339,23 @@ function prepareSculpt(
       // Skin: a soft peach-fuzz sheen and a faint oily clearcoat on top of
       // the albedo + pore normal map — reads as skin, never as plastic.
       material.dispose();
+      // The albedo carries the hair as well as the skin (one textured
+      // scan), so keep the sheen subtle and the clearcoat off.
       material = new THREE.MeshPhysicalMaterial({
         map: source.map,
-        normalMap: source.normalMap,
-        normalScale: new THREE.Vector2(0.6, 0.6),
-        roughness: 0.52,
+        roughness: 0.62,
         metalness: 0,
-        sheen: 0.4,
-        sheenRoughness: 0.55,
-        sheenColor: new THREE.Color("#FFD8C6"),
-        specularIntensity: 0.42,
-        clearcoat: 0.06,
-        clearcoatRoughness: 0.45,
-        envMapIntensity: 0.8,
+        sheen: 0.25,
+        sheenRoughness: 0.6,
+        sheenColor: new THREE.Color("#FFE2D2"),
+        specularIntensity: 0.3,
+        envMapIntensity: 0.75,
       });
       geometry = child.geometry as THREE.BufferGeometry;
+    } else if (child.name === "Cap") {
+      // Underside cap that closes the chest cut.
+      material.side = THREE.DoubleSide;
+      material.roughness = 0.8;
     } else if (child.name.startsWith("Hair")) {
       // Alpha-to-coverage feathers the strand cut-outs with MSAA, so the
       // hairline reads soft and natural instead of a jagged mask edge.
@@ -332,10 +385,8 @@ function prepareSculpt(
 
   if (geometry) {
     const geo = geometry as THREE.BufferGeometry;
-    if (!geo.boundingBox) geo.computeBoundingBox();
-    const bounds = geo.boundingBox as THREE.Box3;
-    const crownY = bounds.max.y;
-    const scale = HEAD_HEIGHT / Math.max(crownY - config.chinY, 0.1);
+    const crownY = config.crownY;
+    const scale = HEAD_HEIGHT / Math.max(crownY - config.chinY, 0.01);
     const centre = skullCentre(geo, crownY, config.chinY);
     const offsetX = -centre.x * scale;
     const offsetY = CROWN_Y - crownY * scale;
@@ -358,7 +409,7 @@ function prepareSculpt(
     object.position.set(offsetX, offsetY, offsetZ);
   }
 
-  return { object, materials, zones };
+  return { object, materials, geometries, zones };
 }
 function FaceMarker({
   zone,
@@ -483,8 +534,11 @@ function FaceSculpture({
   }, [prepared.zones, onZones]);
 
   useEffect(() => {
-    const { materials } = prepared;
-    return () => materials.forEach((material) => material.dispose());
+    const { materials, geometries } = prepared;
+    return () => {
+      materials.forEach((material) => material.dispose());
+      geometries.forEach((geometry) => geometry.dispose());
+    };
   }, [prepared]);
 
   useFrame((state) => {
