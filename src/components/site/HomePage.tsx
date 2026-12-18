@@ -180,7 +180,8 @@ function SiteHeader({
             href={t.switchHref}
             hrefLang={t.dir === "rtl" ? "en" : "ar"}
             aria-label={t.switchAria}
-            className="eyebrow rounded-full border border-ink/40 px-3 py-1.5 text-ink transition-colors hover:bg-ink hover:text-cream"
+            lang={t.dir === "rtl" ? "en" : "ar"}
+            className="lang-switch eyebrow text-ink transition-opacity hover:opacity-55"
           >
             {t.switchLabel}
           </Link>
@@ -208,7 +209,8 @@ function SiteHeader({
           href={t.switchHref}
           hrefLang={t.dir === "rtl" ? "en" : "ar"}
           aria-label={t.switchAria}
-          className="eyebrow ms-auto rounded-full border border-ink/40 px-3 py-1.5 text-ink lg:hidden"
+          lang={t.dir === "rtl" ? "en" : "ar"}
+          className="lang-switch eyebrow ms-auto text-ink transition-opacity hover:opacity-55 lg:hidden"
         >
           {t.switchLabel}
         </Link>

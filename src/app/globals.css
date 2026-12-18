@@ -622,3 +622,15 @@ button {
 [dir="rtl"] .field-label {
   font-size: 0.75rem;
 }
+
+/* Language switch: the Arabic label uses the Arabic face at a matching size;
+   the English label keeps the Latin face inside the Arabic page. */
+.lang-switch:lang(ar) {
+  font-family: "Readex Pro Variable", var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.lang-switch:lang(en) {
+  font-family: var(--font-sans);
+}
