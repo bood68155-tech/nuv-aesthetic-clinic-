@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/inter-tight";
+import "@fontsource-variable/readex-pro";
 import "./globals.css";
 
 const siteUrl =

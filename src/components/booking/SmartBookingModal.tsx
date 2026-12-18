@@ -23,14 +23,18 @@ import {
   X,
 } from "lucide-react";
 import {
-  CLINIC,
-  DOCTORS,
-  TREATMENTS,
-  getDoctor,
-  getTreatment,
+  type Doctor,
   type DoctorId,
+  type Treatment,
   type TreatmentId,
 } from "@/data/mockClinicData";
+import {
+  fromPrice,
+  getClinic,
+  getDoctors,
+  getTreatments,
+  type Locale,
+} from "@/data/i18n";
 import {
   cn,
   formatCHF,
@@ -64,13 +68,161 @@ export interface SmartBookingModalProps {
   initialTreatmentId?: TreatmentId;
   initialDoctorId?: DoctorId;
   onConfirmed?: (booking: BookingConfirmation) => void;
+  locale?: Locale;
 }
 
-const STEP_LABELS: { id: BookingStep; label: string }[] = [
-  { id: "details", label: "Care & time" },
-  { id: "prepare", label: "Details & prep" },
-  { id: "confirmed", label: "Confirmed" },
-];
+const STEPS: BookingStep[] = ["details", "prepare", "confirmed"];
+
+const COPY = {
+  en: {
+    steps: ["Care & time", "Details & prep", "Confirmed"],
+    visitSummary: "Visit summary",
+    yourConsultation: "Your consultation",
+    clinician: "Clinician",
+    date: "Date",
+    time: "Time",
+    selectTime: "Select a time",
+    location: "Location",
+    consultation: "Consultation",
+    complimentary: "Complimentary",
+    treatment: "Treatment",
+    packageOption: "Package option",
+    sessions: "sessions",
+    noPayment:
+      "No payment is taken today. Your final plan and quote are confirmed at consultation.",
+    errTime: "Choose a time that suits you to continue.",
+    errName: "Please enter your full name.",
+    errEmail: "Enter a valid email address.",
+    errPhone: "Enter a phone number we can reach you on.",
+    errPrep: "Please confirm that you have read the preparation notes.",
+    errTimeBack: "Please return to step one and choose a time.",
+    closeDialog: "Close booking dialog",
+    close: "Close booking",
+    headerTag: "Aesthetics · Private consultation",
+    stepOne: "Step one of two",
+    reserveTitle: "Reserve your consultation.",
+    reserveIntro:
+      "Choose the care, doctor and time that suit you. Every visit begins with an unhurried assessment — no payment is taken online.",
+    legendTreatment: "01 · Treatment",
+    legendDoctor: "02 · Doctor",
+    legendDay: "03 · Day",
+    legendTime: "04 · Time",
+    yrs: "yrs",
+    at: "at",
+    selectAbove: "Select a time above to continue.",
+    continue: "Continue to details",
+    backToCare: "Back to care & time",
+    stepTwo: "Step two of two",
+    detailsTitle: "A few details, then it’s booked.",
+    detailsIntro:
+      "We’ll use these only to confirm your visit and send your preparation notes. It takes less than a minute.",
+    fullName: "Full name",
+    namePlaceholder: "e.g. Sara Haddad",
+    email: "Email",
+    phone: "Phone",
+    notes: "Anything we should know?",
+    optional: "Optional",
+    notesPlaceholder:
+      "Concerns, previous treatments, medication or accessibility needs.",
+    beforeVisit: "Before your visit",
+    preparation: (name: string) => `${name} preparation`,
+    laserNote:
+      "Laser & skin treatments: please arrive with clean, product-free skin and avoid sun exposure or active tans for two weeks beforehand. If you are unsure about a medication, call us before your visit.",
+    ack: "I have read the preparation notes and will contact the clinic if anything changes.",
+    back: "Back",
+    confirming: "Confirming…",
+    confirm: "Confirm appointment",
+    confirmed: "Appointment confirmed",
+    booked: (name: string) => `You’re booked, ${name}.`,
+    welcome: "welcome",
+    reserved: "Your consultation is reserved. A confirmation and preparation notes would normally arrive at",
+    yourVisit: "Your visit",
+    with: "with",
+    dateTime: "Date & time",
+    guest: "Guest",
+    ref: "Ref.",
+    yourNote: "Your note:",
+    beforeArrive: "Before you arrive",
+    addCalendar: "Add to calendar",
+    done: "Done",
+    demoNote: (phone: string) =>
+      `Demo confirmation — no real appointment has been created. To change or cancel a real visit, call ${phone}.`,
+  },
+  ar: {
+    steps: ["العلاج والموعد", "البيانات والتحضير", "تم التأكيد"],
+    visitSummary: "ملخص الزيارة",
+    yourConsultation: "استشارتك",
+    clinician: "الطبيب",
+    date: "التاريخ",
+    time: "الوقت",
+    selectTime: "اختر وقتاً",
+    location: "المكان",
+    consultation: "الاستشارة",
+    complimentary: "مجانية",
+    treatment: "العلاج",
+    packageOption: "خيار الباقة",
+    sessions: "جلسات",
+    noPayment: "لا يُدفع أي مبلغ اليوم. تُحدَّد خطتك النهائية وسعرها في الاستشارة.",
+    errTime: "اختر وقتاً يناسبك للمتابعة.",
+    errName: "يرجى إدخال اسمك الكامل.",
+    errEmail: "أدخل بريداً إلكترونياً صحيحاً.",
+    errPhone: "أدخل رقم هاتف يمكننا التواصل معك عليه.",
+    errPrep: "يرجى تأكيد أنك قرأت تعليمات التحضير.",
+    errTimeBack: "يرجى العودة للخطوة الأولى واختيار وقت.",
+    closeDialog: "إغلاق نافذة الحجز",
+    close: "إغلاق الحجز",
+    headerTag: "للتجميل · استشارة خاصة",
+    stepOne: "الخطوة الأولى من اثنتين",
+    reserveTitle: "احجز استشارتك.",
+    reserveIntro:
+      "اختر العلاج والطبيب والوقت المناسب لك. تبدأ كل زيارة بتقييم متأنٍّ — ولا يُدفع شيء عبر الإنترنت.",
+    legendTreatment: "01 · العلاج",
+    legendDoctor: "02 · الطبيب",
+    legendDay: "03 · اليوم",
+    legendTime: "04 · الوقت",
+    yrs: "سنوات خبرة",
+    at: "الساعة",
+    selectAbove: "اختر وقتاً من الأعلى للمتابعة.",
+    continue: "متابعة إلى البيانات",
+    backToCare: "العودة إلى العلاج والموعد",
+    stepTwo: "الخطوة الثانية من اثنتين",
+    detailsTitle: "بعض البيانات، ويتم الحجز.",
+    detailsIntro:
+      "نستخدمها فقط لتأكيد زيارتك وإرسال تعليمات التحضير. يستغرق الأمر أقل من دقيقة.",
+    fullName: "الاسم الكامل",
+    namePlaceholder: "مثال: سارة حدّاد",
+    email: "البريد الإلكتروني",
+    phone: "الهاتف",
+    notes: "هل هناك ما يجب أن نعرفه؟",
+    optional: "اختياري",
+    notesPlaceholder: "مخاوف، علاجات سابقة، أدوية أو احتياجات خاصة.",
+    beforeVisit: "قبل زيارتك",
+    preparation: (name: string) => `التحضير لـ${name}`,
+    laserNote:
+      "علاجات الليزر والبشرة: يرجى الحضور ببشرة نظيفة خالية من المنتجات، وتجنّب الشمس والسُّمرة الحديثة لمدة أسبوعين قبل الموعد. إن لم تكن متأكداً من دواء ما، اتصل بنا قبل زيارتك.",
+    ack: "قرأت تعليمات التحضير وسأتواصل مع العيادة إن تغيّر أي شيء.",
+    back: "رجوع",
+    confirming: "جارٍ التأكيد…",
+    confirm: "تأكيد الموعد",
+    confirmed: "تم تأكيد الموعد",
+    booked: (name: string) => `تم حجزك يا ${name}.`,
+    welcome: "أهلاً بك",
+    reserved: "تم حجز استشارتك. عادةً يصلك التأكيد وتعليمات التحضير على",
+    yourVisit: "زيارتك",
+    with: "مع",
+    dateTime: "التاريخ والوقت",
+    guest: "ضيف",
+    ref: "المرجع",
+    yourNote: "ملاحظتك:",
+    beforeArrive: "قبل أن تصل",
+    addCalendar: "أضف إلى التقويم",
+    done: "تم",
+    demoNote: (phone: string) =>
+      `تأكيد تجريبي — لم يُنشأ موعد حقيقي. لتعديل أو إلغاء زيارة حقيقية اتصل على ${phone}.`,
+  },
+} as const;
+
+type BookingCopy = (typeof COPY)[Locale];
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -79,12 +231,17 @@ function SummaryCard({
   doctor,
   day,
   time,
+  t,
+  locale,
 }: {
-  treatment: (typeof TREATMENTS)[number];
-  doctor: (typeof DOCTORS)[number];
+  treatment: Treatment;
+  doctor: Doctor;
   day: BookingDay | undefined;
   time: string;
+  t: BookingCopy;
+  locale: Locale;
 }) {
+  const clinic = getClinic(locale);
   return (
     <aside className="hidden overflow-hidden rounded-[6px] bg-ink text-cream lg:flex lg:flex-col">
       <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
@@ -92,13 +249,13 @@ function SummaryCard({
           <NuvMark light />
         </span>
         <span className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-cream/50">
-          Visit summary
+          {t.visitSummary}
         </span>
       </div>
 
       <div className="flex flex-1 flex-col px-6 py-6">
         <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-cream/45">
-          Your consultation
+          {t.yourConsultation}
         </p>
         <h3 className="mt-3 font-display text-[2rem] font-medium leading-[1.02] tracking-[-0.045em]">
           {treatment.name}
@@ -109,8 +266,8 @@ function SummaryCard({
 
         <div className="mt-7 space-y-4 border-t border-white/10 pt-6">
           <div className="flex items-start justify-between gap-4">
-            <span className="text-xs text-cream/45">Clinician</span>
-            <div className="flex items-center gap-2.5 text-right">
+            <span className="text-xs text-cream/45">{t.clinician}</span>
+            <div className="flex items-center gap-2.5 text-end">
               <span className="relative h-8 w-8 overflow-hidden rounded-full border border-cream/15 bg-cream/10">
                 <Image
                   src={doctor.image}
@@ -130,31 +287,31 @@ function SummaryCard({
           </div>
 
           <div className="flex items-start justify-between gap-4">
-            <span className="text-xs text-cream/45">Date</span>
-            <p className="text-right text-xs font-medium text-cream">
+            <span className="text-xs text-cream/45">{t.date}</span>
+            <p className="text-end text-xs font-medium text-cream">
               {day ? `${day.weekday}, ${day.day} ${day.monthLong}` : "—"}
             </p>
           </div>
 
           <div className="flex items-start justify-between gap-4">
-            <span className="text-xs text-cream/45">Time</span>
+            <span className="text-xs text-cream/45">{t.time}</span>
             <p
               className={cn(
                 "text-xs font-medium",
                 time ? "text-cream" : "text-cream/35",
               )}
             >
-              {time ? `${time} · ${treatment.duration}` : "Select a time"}
+              {time ? `${time} · ${treatment.duration}` : t.selectTime}
             </p>
           </div>
 
           <div className="flex items-start justify-between gap-4">
-            <span className="text-xs text-cream/45">Location</span>
-            <p className="text-right text-xs font-medium text-cream">
-              {CLINIC.addressLine1}
+            <span className="text-xs text-cream/45">{t.location}</span>
+            <p className="text-end text-xs font-medium text-cream">
+              {clinic.addressLine1}
               <br />
               <span className="font-normal text-cream/50">
-                {CLINIC.addressLine2}
+                {clinic.addressLine2}
               </span>
             </p>
           </div>
@@ -163,26 +320,25 @@ function SummaryCard({
         <div className="mt-auto pt-8">
           <div className="rounded-[6px] border border-white/10 bg-white/[0.045] p-4">
             <div className="flex items-center justify-between gap-3 text-xs">
-              <span className="text-cream/55">Consultation</span>
-              <span className="font-medium text-cream">Complimentary</span>
+              <span className="text-cream/55">{t.consultation}</span>
+              <span className="font-medium text-cream">{t.complimentary}</span>
             </div>
             <div className="mt-2.5 flex items-center justify-between gap-3 text-xs">
-              <span className="text-cream/55">Treatment</span>
+              <span className="text-cream/55">{t.treatment}</span>
               <span className="font-medium text-cream">
-                from {formatCHF(treatment.fromPrice)}
+                {fromPrice(locale, formatCHF(treatment.fromPrice))}
               </span>
             </div>
             <div className="mt-2.5 flex items-center justify-between gap-3 border-t border-white/10 pt-2.5 text-xs">
-              <span className="text-cream/55">Package option</span>
-              <span className="text-right font-medium text-cream">
-                {treatment.packageSessions} sessions ·{" "}
+              <span className="text-cream/55">{t.packageOption}</span>
+              <span className="text-end font-medium text-cream">
+                {treatment.packageSessions} {t.sessions} ·{" "}
                 {formatCHF(treatment.packagePrice)}
               </span>
             </div>
           </div>
           <p className="mt-3 text-[0.6875rem] leading-relaxed text-cream/40">
-            No payment is taken today. Your final plan and quote are confirmed
-            at consultation.
+            {t.noPayment}
           </p>
         </div>
       </div>
@@ -196,7 +352,14 @@ export default function SmartBookingModal({
   initialTreatmentId,
   initialDoctorId,
   onConfirmed,
+  locale = "en",
 }: SmartBookingModalProps) {
+  const t = COPY[locale];
+  const TREATMENTS = useMemo(() => getTreatments(locale), [locale]);
+  const DOCTORS = useMemo(() => getDoctors(locale), [locale]);
+  const CLINIC = getClinic(locale);
+  const getTreatment = (id: string) => TREATMENTS.find((item) => item.id === id);
+  const getDoctor = (id: string) => DOCTORS.find((item) => item.id === id);
   const fallbackTreatment =
     getTreatment(initialTreatmentId ?? "") ?? TREATMENTS[0];
   const fallbackDoctor =
@@ -207,7 +370,10 @@ export default function SmartBookingModal({
     getDoctor(fallbackTreatment.doctorIds[0]) ??
     DOCTORS[0];
 
-  const days = useMemo(() => getUpcomingDays(6), []);
+  const days = useMemo(
+    () => getUpcomingDays(6, new Date(), locale),
+    [locale],
+  );
 
   const [step, setStep] = useState<BookingStep>("details");
   const [treatmentId, setTreatmentId] = useState<TreatmentId>(
@@ -232,11 +398,11 @@ export default function SmartBookingModal({
   const treatment = getTreatment(treatmentId) ?? TREATMENTS[0];
   const eligibleDoctors = useMemo(
     () => DOCTORS.filter((doctor) => treatment.doctorIds.includes(doctor.id)),
-    [treatment.doctorIds],
+    [treatment.doctorIds, DOCTORS],
   );
   const doctor = getDoctor(doctorId) ?? eligibleDoctors[0] ?? DOCTORS[0];
   const selectedDay = days.find((day) => day.key === dayKey) ?? days[0];
-  const stepIndex = STEP_LABELS.findIndex((item) => item.id === step);
+  const stepIndex = STEPS.indexOf(step);
 
   useEffect(() => {
     closeRef.current = onClose;
@@ -327,7 +493,7 @@ export default function SmartBookingModal({
 
   const handleContinue = () => {
     if (!selectedTime) {
-      setFieldErrors({ time: "Choose a time that suits you to continue." });
+      setFieldErrors({ time: t.errTime });
       return;
     }
     setFieldErrors({});
@@ -341,19 +507,19 @@ export default function SmartBookingModal({
 
     const errors: FieldErrors = {};
     if (fullName.trim().length < 2) {
-      errors.name = "Please enter your full name.";
+      errors.name = t.errName;
     }
     if (!EMAIL_PATTERN.test(email.trim())) {
-      errors.email = "Enter a valid email address.";
+      errors.email = t.errEmail;
     }
     if (phone.replace(/\D/g, "").length < 7) {
-      errors.phone = "Enter a phone number we can reach you on.";
+      errors.phone = t.errPhone;
     }
     if (!prepAcknowledged) {
-      errors.prep = "Please confirm that you have read the preparation notes.";
+      errors.prep = t.errPrep;
     }
     if (!selectedTime) {
-      errors.time = "Please return to step one and choose a time.";
+      errors.time = t.errTimeBack;
     }
 
     setFieldErrors(errors);
@@ -467,7 +633,7 @@ export default function SmartBookingModal({
     <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-5">
       <button
         type="button"
-        aria-label="Close booking dialog"
+        aria-label={t.closeDialog}
         tabIndex={-1}
         onClick={handleClose}
         className="absolute inset-0 cursor-default bg-ink/45 backdrop-blur-[6px]"
@@ -488,13 +654,13 @@ export default function SmartBookingModal({
             </span>
             <span className="hidden h-4 w-px bg-line-dark sm:block" />
             <span className="hidden text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-muted sm:block">
-              Aesthetics · Private consultation
+              {t.headerTag}
             </span>
           </div>
           <button
             type="button"
             onClick={handleClose}
-            aria-label="Close booking"
+            aria-label={t.close}
             className="grid h-10 w-10 place-items-center rounded-full border border-line text-ink transition-colors hover:border-ink hover:bg-ink hover:text-cream"
           >
             <X size={17} strokeWidth={1.8} />
@@ -502,8 +668,8 @@ export default function SmartBookingModal({
         </header>
 
         <div className="grid shrink-0 grid-cols-3 gap-3 border-b border-line bg-ivory/60 px-5 py-3.5 sm:px-7">
-          {STEP_LABELS.map((item, index) => (
-            <div key={item.id}>
+          {STEPS.map((item, index) => (
+            <div key={item}>
               <div
                 className={cn(
                   "h-[3px] rounded-full transition-colors duration-500",
@@ -520,10 +686,10 @@ export default function SmartBookingModal({
                       : "text-muted/55",
                 )}
               >
-                <span className="mr-1.5 tabular-nums">
+                <span className="me-1.5 tabular-nums">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                {item.label}
+                {t.steps[index]}
               </p>
             </div>
           ))}
@@ -533,21 +699,19 @@ export default function SmartBookingModal({
           {step === "details" ? (
             <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.42fr_0.78fr] lg:gap-7">
               <div>
-                <p className="eyebrow text-muted">Step one of two</p>
+                <p className="eyebrow text-muted">{t.stepOne}</p>
                 <h2
                   id="booking-title"
                   className="mt-2 font-display text-[2rem] font-medium leading-[1.02] tracking-[-0.045em] text-ink sm:text-[2.45rem]"
                 >
-                  Reserve your consultation.
+                  {t.reserveTitle}
                 </h2>
                 <p className="mt-3 max-w-lg text-sm leading-[1.7] text-muted">
-                  Choose the care, doctor and time that suit you. Every visit
-                  begins with an unhurried assessment — no payment is taken
-                  online.
+                  {t.reserveIntro}
                 </p>
 
                 <fieldset className="mt-7">
-                  <legend className="field-label">01 · Treatment</legend>
+                  <legend className="field-label">{t.legendTreatment}</legend>
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     {TREATMENTS.map((item) => {
                       const active = item.id === treatmentId;
@@ -558,7 +722,7 @@ export default function SmartBookingModal({
                           aria-pressed={active}
                           onClick={() => handleTreatmentChange(item.id)}
                           className={cn(
-                            "group rounded-[6px] border p-4 text-left transition-all duration-300",
+                            "group rounded-[6px] border p-4 text-start transition-all duration-300",
                             active
                               ? "border-ink bg-ivory shadow-[0_16px_36px_-28px_rgba(30,28,26,0.55)]"
                               : "border-line bg-ivory/45 hover:border-ink/25 hover:bg-ivory",
@@ -584,7 +748,7 @@ export default function SmartBookingModal({
                             {item.category} · {item.duration}
                           </span>
                           <span className="mt-3 block text-xs font-medium text-ink">
-                            from {formatCHF(item.fromPrice)}
+                            {fromPrice(locale, formatCHF(item.fromPrice))}
                             <span className="font-normal text-muted">
                               {" "}
                               {item.priceNote}
@@ -597,7 +761,7 @@ export default function SmartBookingModal({
                 </fieldset>
 
                 <fieldset className="mt-7">
-                  <legend className="field-label">02 · Doctor</legend>
+                  <legend className="field-label">{t.legendDoctor}</legend>
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     {eligibleDoctors.map((item) => {
                       const active = item.id === doctorId;
@@ -608,7 +772,7 @@ export default function SmartBookingModal({
                           aria-pressed={active}
                           onClick={() => handleDoctorChange(item.id)}
                           className={cn(
-                            "flex items-center gap-3 rounded-[6px] border p-3 text-left transition-all duration-300",
+                            "flex items-center gap-3 rounded-[6px] border p-3 text-start transition-all duration-300",
                             active
                               ? "border-ink bg-ivory shadow-[0_16px_36px_-28px_rgba(30,28,26,0.55)]"
                               : "border-line bg-ivory/45 hover:border-ink/25 hover:bg-ivory",
@@ -628,7 +792,7 @@ export default function SmartBookingModal({
                               {item.name}
                             </span>
                             <span className="mt-0.5 block truncate text-xs text-muted">
-                              {item.role} · {item.years} yrs
+                              {item.role} · {item.years} {t.yrs}
                             </span>
                           </span>
                           <span
@@ -652,7 +816,7 @@ export default function SmartBookingModal({
                 </fieldset>
 
                 <fieldset className="mt-7">
-                  <legend className="field-label">03 · Day</legend>
+                  <legend className="field-label">{t.legendDay}</legend>
                   <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
                     {days.map((day) => {
                       const active = day.key === selectedDay?.key;
@@ -703,8 +867,8 @@ export default function SmartBookingModal({
 
                 <fieldset className="mt-6">
                   <legend className="field-label">
-                    04 · Time
-                    <span className="ml-2 font-normal normal-case tracking-normal text-muted/80">
+                    {t.legendTime}
+                    <span className="ms-2 font-normal normal-case tracking-normal text-muted/80">
                       {doctor.name} · {treatment.duration}
                     </span>
                   </legend>
@@ -745,8 +909,8 @@ export default function SmartBookingModal({
                 <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-xs leading-relaxed text-muted">
                     {selectedTime
-                      ? `${selectedDay?.fullDate} at ${selectedTime} · ${treatment.duration}`
-                      : "Select a time above to continue."}
+                      ? `${selectedDay?.fullDate} ${t.at} ${selectedTime} · ${treatment.duration}`
+                      : t.selectAbove}
                   </p>
                   <button
                     type="button"
@@ -754,8 +918,12 @@ export default function SmartBookingModal({
                     disabled={!selectedTime}
                     className="btn btn-dark w-full sm:w-auto"
                   >
-                    Continue to details
-                    <ArrowRight size={15} strokeWidth={1.8} />
+                    {t.continue}
+                    <ArrowRight
+                      size={15}
+                      strokeWidth={1.8}
+                      className="rtl:rotate-180"
+                    />
                   </button>
                 </div>
               </div>
@@ -765,6 +933,8 @@ export default function SmartBookingModal({
                 doctor={doctor}
                 day={selectedDay}
                 time={selectedTime}
+                t={t}
+                locale={locale}
               />
             </div>
           ) : null}
@@ -780,19 +950,22 @@ export default function SmartBookingModal({
                   }}
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-ink"
                 >
-                  <ArrowLeft size={14} strokeWidth={1.8} />
-                  Back to care &amp; time
+                  <ArrowLeft
+                    size={14}
+                    strokeWidth={1.8}
+                    className="rtl:rotate-180"
+                  />
+                  {t.backToCare}
                 </button>
-                <p className="eyebrow mt-5 text-muted">Step two of two</p>
+                <p className="eyebrow mt-5 text-muted">{t.stepTwo}</p>
                 <h2
                   id="booking-title"
                   className="mt-2 font-display text-[2rem] font-medium leading-[1.02] tracking-[-0.045em] text-ink sm:text-[2.45rem]"
                 >
-                  A few details, then it&apos;s booked.
+                  {t.detailsTitle}
                 </h2>
                 <p className="mt-3 max-w-lg text-sm leading-[1.7] text-muted">
-                  We&apos;ll use these only to confirm your visit and send your
-                  preparation notes. It takes less than a minute.
+                  {t.detailsIntro}
                 </p>
 
                 <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[6px] border border-line bg-ivory px-4 py-3 text-xs text-muted lg:hidden">
@@ -812,7 +985,7 @@ export default function SmartBookingModal({
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2">
                       <label htmlFor="booking-name" className="field-label">
-                        Full name
+                        {t.fullName}
                       </label>
                       <input
                         id="booking-name"
@@ -826,7 +999,7 @@ export default function SmartBookingModal({
                           }));
                         }}
                         autoComplete="name"
-                        placeholder="e.g. Sara Haddad"
+                        placeholder={t.namePlaceholder}
                         aria-invalid={Boolean(inputError("name"))}
                         aria-describedby={
                           inputError("name") ? "booking-name-error" : undefined
@@ -845,11 +1018,12 @@ export default function SmartBookingModal({
 
                     <div>
                       <label htmlFor="booking-email" className="field-label">
-                        Email
+                        {t.email}
                       </label>
                       <input
                         id="booking-email"
                         type="email"
+                        dir="ltr"
                         value={email}
                         onChange={(event) => {
                           setEmail(event.target.value);
@@ -880,11 +1054,12 @@ export default function SmartBookingModal({
 
                     <div>
                       <label htmlFor="booking-phone" className="field-label">
-                        Phone
+                        {t.phone}
                       </label>
                       <input
                         id="booking-phone"
                         type="tel"
+                        dir="ltr"
                         value={phone}
                         onChange={(event) => {
                           setPhone(event.target.value);
@@ -915,9 +1090,9 @@ export default function SmartBookingModal({
 
                     <div className="sm:col-span-2">
                       <label htmlFor="booking-notes" className="field-label">
-                        Anything we should know?{" "}
+                        {t.notes}{" "}
                         <span className="font-normal normal-case tracking-normal text-muted/80">
-                          Optional
+                          {t.optional}
                         </span>
                       </label>
                       <textarea
@@ -925,7 +1100,7 @@ export default function SmartBookingModal({
                         value={notes}
                         onChange={(event) => setNotes(event.target.value)}
                         rows={3}
-                        placeholder="Concerns, previous treatments, medication or accessibility needs."
+                        placeholder={t.notesPlaceholder}
                         className="field resize-none"
                       />
                     </div>
@@ -937,11 +1112,9 @@ export default function SmartBookingModal({
                         <ShieldCheck size={17} strokeWidth={1.7} />
                       </span>
                       <div>
-                        <p className="eyebrow text-muted">
-                          Before your visit
-                        </p>
+                        <p className="eyebrow text-muted">{t.beforeVisit}</p>
                         <h3 className="mt-1 font-display text-xl font-medium tracking-[-0.035em] text-ink">
-                          {treatment.name} preparation
+                          {t.preparation(treatment.name)}
                         </h3>
                       </div>
                     </div>
@@ -961,10 +1134,7 @@ export default function SmartBookingModal({
                     </ul>
 
                     <div className="mt-5 rounded-[6px] border border-clay/15 bg-clay/[0.055] px-4 py-3 text-xs leading-relaxed text-clay">
-                      Laser &amp; skin treatments: please arrive with clean,
-                      product-free skin and avoid sun exposure or active tans
-                      for two weeks beforehand. If you are unsure about a
-                      medication, call us before your visit.
+                      {t.laserNote}
                     </div>
 
                     <label className="mt-4 flex cursor-pointer items-start gap-3 text-[0.8125rem] leading-relaxed text-ink">
@@ -992,12 +1162,11 @@ export default function SmartBookingModal({
                         <Check size={12} strokeWidth={2.4} />
                       </span>
                       <span>
-                        I have read the preparation notes and will contact the
-                        clinic if anything changes.
+                        {t.ack}
                       </span>
                     </label>
                     {inputError("prep") ? (
-                      <p className="mt-2 pl-8 text-xs text-clay" role="alert">
+                      <p className="mt-2 ps-8 text-xs text-clay" role="alert">
                         {inputError("prep")}
                       </p>
                     ) : null}
@@ -1018,8 +1187,12 @@ export default function SmartBookingModal({
                       }}
                       className="btn btn-outline w-full sm:w-auto"
                     >
-                      <ArrowLeft size={15} strokeWidth={1.8} />
-                      Back
+                      <ArrowLeft
+                        size={15}
+                        strokeWidth={1.8}
+                        className="rtl:rotate-180"
+                      />
+                      {t.back}
                     </button>
                     <button
                       type="submit"
@@ -1033,11 +1206,11 @@ export default function SmartBookingModal({
                             strokeWidth={1.8}
                             className="animate-spin"
                           />
-                          Confirming…
+                          {t.confirming}
                         </>
                       ) : (
                         <>
-                          Confirm appointment
+                          {t.confirm}
                           <Check size={15} strokeWidth={2} />
                         </>
                       )}
@@ -1051,6 +1224,8 @@ export default function SmartBookingModal({
                 doctor={doctor}
                 day={selectedDay}
                 time={selectedTime}
+                t={t}
+                locale={locale}
               />
             </div>
           ) : null}
@@ -1061,34 +1236,32 @@ export default function SmartBookingModal({
                 <CheckCircle2 size={30} strokeWidth={1.6} />
               </span>
               <p className="eyebrow mt-6 text-muted">
-                Appointment confirmed · {reference}
+                {t.confirmed} · {reference}
               </p>
               <h2
                 id="booking-title"
                 className="mt-3 font-display text-[2.3rem] font-medium leading-[1] tracking-[-0.045em] text-ink sm:text-[3rem]"
               >
-                You&apos;re booked,{" "}
-                {fullName.trim().split(/\s+/)[0] || "welcome"}.
+                {t.booked(fullName.trim().split(/\s+/)[0] || t.welcome)}
               </h2>
               <p className="mx-auto mt-4 max-w-md text-sm leading-[1.75] text-muted">
-                Your consultation is reserved. A confirmation and preparation
-                notes would normally arrive at{" "}
+                {t.reserved}{" "}
                 <span className="font-medium text-ink">{email.trim()}</span>.
               </p>
 
-              <div className="mt-7 overflow-hidden rounded-[6px] border border-line bg-ivory text-left">
+              <div className="mt-7 overflow-hidden rounded-[6px] border border-line bg-ivory text-start">
                 <div className="grid gap-5 border-b border-line px-5 py-5 sm:grid-cols-[1.2fr_1fr] sm:px-6">
                   <div>
-                    <p className="eyebrow text-muted">Your visit</p>
+                    <p className="eyebrow text-muted">{t.yourVisit}</p>
                     <p className="mt-2 font-display text-2xl font-medium leading-tight tracking-[-0.04em] text-ink">
                       {treatment.name}
                     </p>
                     <p className="mt-1.5 text-sm text-muted">
-                      {treatment.duration} · with {doctor.name}
+                      {treatment.duration} · {t.with} {doctor.name}
                     </p>
                   </div>
-                  <div className="sm:border-l sm:border-line sm:pl-5">
-                    <p className="eyebrow text-muted">Date &amp; time</p>
+                  <div className="sm:border-s sm:border-line sm:ps-5">
+                    <p className="eyebrow text-muted">{t.dateTime}</p>
                     <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-ink">
                       <CalendarDays size={15} strokeWidth={1.8} />
                       {selectedDay?.weekday} {selectedDay?.day}{" "}
@@ -1127,29 +1300,29 @@ export default function SmartBookingModal({
                   </div>
                   <div className="flex items-start gap-3">
                     <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line bg-sand text-[0.625rem] font-semibold text-ink">
-                      {initials(fullName.trim() || "Guest")}
+                      {initials(fullName.trim() || t.guest)}
                     </span>
                     <div className="text-sm leading-relaxed">
                       <p className="font-medium text-ink">
-                        {fullName.trim() || "Guest"}
+                        {fullName.trim() || t.guest}
                       </p>
                       <p className="text-muted">
-                        {phone.trim()} · Ref. {reference}
+                        {phone.trim()} · {t.ref} {reference}
                       </p>
                     </div>
                   </div>
                 </div>
                 {notes.trim() ? (
                   <div className="border-t border-line bg-sand/45 px-5 py-3.5 text-xs leading-relaxed text-muted sm:px-6">
-                    <span className="font-semibold text-ink">Your note:</span>{" "}
+                    <span className="font-semibold text-ink">{t.yourNote}</span>{" "}
                     {notes.trim()}
                   </div>
                 ) : null}
               </div>
 
-              <div className="mt-5 rounded-[6px] border border-line bg-sand/55 px-5 py-4 text-left">
+              <div className="mt-5 rounded-[6px] border border-line bg-sand/55 px-5 py-4 text-start">
                 <p className="text-xs font-semibold text-ink">
-                  Before you arrive
+                  {t.beforeArrive}
                 </p>
                 <ul className="mt-2.5 space-y-2">
                   {treatment.preCare.map((item) => (
@@ -1175,21 +1348,20 @@ export default function SmartBookingModal({
                   className="btn btn-outline w-full sm:w-auto"
                 >
                   <Download size={15} strokeWidth={1.8} />
-                  Add to calendar
+                  {t.addCalendar}
                 </button>
                 <button
                   type="button"
                   onClick={handleClose}
                   className="btn btn-dark w-full sm:w-auto"
                 >
-                  Done
+                  {t.done}
                   <Check size={15} strokeWidth={2} />
                 </button>
               </div>
 
               <p className="mt-5 text-[0.6875rem] leading-relaxed text-muted">
-                Demo confirmation — no real appointment has been created. To
-                change or cancel a real visit, call {CLINIC.phone}.
+                {t.demoNote(CLINIC.phone)}
               </p>
             </div>
           ) : null}

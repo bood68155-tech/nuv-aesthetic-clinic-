@@ -41,6 +41,7 @@ export interface BeforeAfterBoxProps {
   className?: string;
   beforeLabel?: string;
   afterLabel?: string;
+  dragLabel?: string;
   ariaLabel?: string;
 }
 
@@ -146,6 +147,7 @@ export default function BeforeAfterBox({
   className,
   beforeLabel = "Before",
   afterLabel = "After",
+  dragLabel = "Drag to compare",
   ariaLabel = "Interactive before and after treatment comparison",
 }: BeforeAfterBoxProps) {
   const fallback = (
@@ -160,6 +162,9 @@ export default function BeforeAfterBox({
 
   return (
     <figure
+      // The slider measures from the left edge, so keep it left-to-right in
+      // Arabic too: "before" stays on the left, "after" on the right.
+      dir="ltr"
       className={cn("nuv-ba-slider relative w-full", className)}
       role="group"
       aria-label={ariaLabel}
@@ -188,7 +193,7 @@ export default function BeforeAfterBox({
       <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center p-4 sm:p-5">
         <span className="inline-flex items-center gap-2 rounded-full border border-cream/20 bg-ink/55 px-3.5 py-1.5 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-cream backdrop-blur-md">
           <ChevronsLeftRight size={13} strokeWidth={1.8} />
-          Drag to compare
+          {dragLabel}
         </span>
       </figcaption>
     </figure>

@@ -114,11 +114,11 @@ function webglAvailable() {
 }
 
 /** Still portrait shown when WebGL is unavailable or the scene fails. */
-function StillPortrait() {
+function StillPortrait({ alt }: { alt: string }) {
   return (
     <Image
       src="/images/studio-3d.webp"
-      alt="3D portrait of the female model"
+      alt={alt}
       fill
       sizes="(min-width: 1024px) 40vw, 100vw"
       className="object-cover"
@@ -151,7 +151,29 @@ class ViewerBoundary extends Component<
  * a gentle turntable and drag-to-rotate. Rendering pauses whenever the
  * viewer is off screen or the tab is hidden.
  */
-export default function BustShowcase({ className }: { className?: string }) {
+export interface BustShowcaseLabels {
+  drag: string;
+  female: string;
+  male: string;
+  group: string;
+  still: string;
+}
+
+const DEFAULT_LABELS: BustShowcaseLabels = {
+  drag: "Drag to rotate",
+  female: "Female",
+  male: "Male",
+  group: "3D portrait",
+  still: "3D portrait of the female model",
+};
+
+export default function BustShowcase({
+  className,
+  labels = DEFAULT_LABELS,
+}: {
+  className?: string;
+  labels?: BustShowcaseLabels;
+}) {
   const [gender, setGender] = useState<Gender>("female");
   const [visible, setVisible] = useState(false);
   const [canRender] = useState(webglAvailable);
@@ -187,7 +209,7 @@ export default function BustShowcase({ className }: { className?: string }) {
       )}
     >
       {canRender ? (
-        <ViewerBoundary fallback={<StillPortrait />}>
+        <ViewerBoundary fallback={<StillPortrait alt={labels.still} />}>
           <Canvas
             frameloop={visible ? "always" : "never"}
             dpr={[1, 1.5]}
@@ -238,17 +260,17 @@ export default function BustShowcase({ className }: { className?: string }) {
           </Canvas>
         </ViewerBoundary>
       ) : (
-        <StillPortrait />
+        <StillPortrait alt={labels.still} />
       )}
 
       {canRender ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
           <span className="eyebrow rounded-full bg-cream/85 px-3 py-1.5 text-ink">
-            Drag to rotate
+            {labels.drag}
           </span>
           <div
             role="group"
-            aria-label="3D portrait"
+            aria-label={labels.group}
             className="pointer-events-auto inline-flex rounded-full bg-cream/85 p-1"
           >
             {(Object.keys(MODELS) as Gender[]).map((id) => (
@@ -264,7 +286,7 @@ export default function BustShowcase({ className }: { className?: string }) {
                     : "text-ink hover:bg-ink/10",
                 )}
               >
-                {MODELS[id].label}
+                {id === "female" ? labels.female : labels.male}
               </button>
             ))}
           </div>

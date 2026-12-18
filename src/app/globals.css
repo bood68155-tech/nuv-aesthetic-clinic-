@@ -563,3 +563,62 @@ button {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ---------- Arabic (RTL) ---------- */
+
+[dir="rtl"] {
+  font-family: "Readex Pro Variable", var(--font-sans);
+  font-feature-settings: normal;
+}
+
+/* Letter-spacing breaks Arabic letter joins; Arabic also needs taller lines. */
+[dir="rtl"] *,
+[dir="rtl"] *::before,
+[dir="rtl"] *::after {
+  letter-spacing: 0 !important;
+}
+
+[dir="rtl"] .display-hero {
+  font-size: clamp(2.9rem, 9.4vw, 10rem);
+  line-height: 1.12;
+}
+
+[dir="rtl"] .display-section {
+  font-size: clamp(2.5rem, 7vw, 7.2rem);
+  line-height: 1.16;
+}
+
+[dir="rtl"] .display-card,
+[dir="rtl"] .display-title {
+  line-height: 1.3;
+}
+
+[dir="rtl"] .lead-text {
+  line-height: 1.65;
+}
+
+[dir="rtl"] .line-mask {
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
+}
+
+[dir="rtl"]
+  :is(
+    .leading-none,
+    [class*="leading-[0.9"],
+    [class*="leading-[1]"],
+    [class*="leading-[1.0"],
+    [class*="leading-[1.1"],
+    [class*="leading-tight"]
+  ) {
+  line-height: 1.3;
+}
+
+[dir="rtl"] .eyebrow {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+[dir="rtl"] .field-label {
+  font-size: 0.75rem;
+}
