@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
+import Image, { type ImageLoader } from "next/image";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -47,22 +47,40 @@ const NAV_LINKS = [
   { label: "FAQ", href: "#faq" },
 ];
 
+/**
+ * Photography from Unsplash (free Unsplash License). Served straight from
+ * Unsplash's image CDN at the width each layout needs.
+ */
+const unsplashLoader: ImageLoader = ({ src, width, quality }) =>
+  `https://images.unsplash.com/${src}?auto=format&fit=crop&w=${width}&q=${quality ?? 72}`;
+
+const PHOTOS = {
+  focus: "photo-1551184451-76b762941ad6",
+  diagnosis: "photo-1785861084191-3600dfc2a6d6",
+  lounge: "photo-1693578538512-fc66f318c833",
+  laserDevice: "photo-1598300195998-364bf445842c",
+  laserHair: "photo-1700760933941-3a06a28fbf47",
+  pico: "photo-1713085085470-fba013d67e65",
+  injectables: "photo-1785861485926-93a13556d656",
+  facial: "photo-1616394584738-fc6e612e71b9",
+} as const;
+
 const DISTINCTIONS = [
   {
-    image: "/images/doctors/elena-vogt.webp",
-    position: "50% 22%",
+    image: PHOTOS.diagnosis,
+    position: "55% 40%",
     title: "Doctor-led diagnosis",
     body: "Every plan starts with a medical doctor, a digital skin analysis and an honest conversation about what is realistic — and what can wait.",
   },
   {
-    image: "/images/clinic-lounge.webp",
-    position: "50% 60%",
+    image: PHOTOS.lounge,
+    position: "50% 55%",
     title: "Personal, unhurried care",
     body: "Longer appointments and fewer patients. The same clinician follows your plan from the first consultation to the final review.",
   },
   {
-    image: "/images/hero-treatment.webp",
-    position: "62% 40%",
+    image: PHOTOS.laserDevice,
+    position: "55% 50%",
     title: "Technology, held lightly",
     body: "Medical lasers, pico technology and injectables are tools. We choose them for your skin and tone — never because they are trending.",
   },
@@ -70,22 +88,10 @@ const DISTINCTIONS = [
 
 const TREATMENT_IMAGES: Record<TreatmentId, { src: string; position: string }> =
   {
-    "laser-hair-removal": {
-      src: "/images/results/noor-after.webp",
-      position: "50% 30%",
-    },
-    "skin-rejuvenation-pico": {
-      src: "/images/results/clara-after.webp",
-      position: "50% 35%",
-    },
-    "dermal-fillers-botox": {
-      src: "/images/results/amara-after.webp",
-      position: "50% 30%",
-    },
-    "medical-facials": {
-      src: "/images/hero-treatment.webp",
-      position: "35% 50%",
-    },
+    "laser-hair-removal": { src: PHOTOS.laserHair, position: "50% 62%" },
+    "skin-rejuvenation-pico": { src: PHOTOS.pico, position: "60% 50%" },
+    "dermal-fillers-botox": { src: PHOTOS.injectables, position: "55% 45%" },
+    "medical-facials": { src: PHOTOS.facial, position: "40% 50%" },
   };
 
 const BustShowcase = dynamic(() => import("@/components/3d/BustShowcase"), {
@@ -285,12 +291,14 @@ function FocusSection() {
           }}
         >
           <Image
-            src="/images/hero-treatment.webp"
-            alt="A practitioner applying a warm mineral mask during a medical facial"
+            loader={unsplashLoader}
+            src={PHOTOS.focus}
+            alt="Close-up of a woman's face in a ray of warm, golden light"
             fill
             sizes="100vw"
             className="object-cover"
             style={{
+              objectPosition: "50% 36%",
               transform:
                 "scale(calc(1.18 - min(var(--progress) * 1.6, 1) * 0.18))",
             }}
@@ -599,6 +607,7 @@ export default function HomePage() {
                     >
                       <span className="relative block aspect-[4/3] w-full overflow-hidden">
                         <Image
+                          loader={unsplashLoader}
                           src={item.image}
                           alt=""
                           fill
@@ -705,6 +714,7 @@ export default function HomePage() {
                     >
                       <span className="relative block aspect-[4/3.4] overflow-hidden">
                         <Image
+                          loader={unsplashLoader}
                           src={image.src}
                           alt=""
                           fill
