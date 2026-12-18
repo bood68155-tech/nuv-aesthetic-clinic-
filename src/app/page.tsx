@@ -61,7 +61,7 @@ const PHOTOS = {
   laserDevice: "photo-1598300195998-364bf445842c",
   laserHair: "photo-1700760933941-3a06a28fbf47",
   pico: "photo-1713085085470-fba013d67e65",
-  injectables: "photo-1785861485926-93a13556d656",
+  injectables: "photo-1598300188904-6287d52746ad",
   facial: "photo-1616394584738-fc6e612e71b9",
 } as const;
 
@@ -90,7 +90,7 @@ const TREATMENT_IMAGES: Record<TreatmentId, { src: string; position: string }> =
   {
     "laser-hair-removal": { src: PHOTOS.laserHair, position: "50% 62%" },
     "skin-rejuvenation-pico": { src: PHOTOS.pico, position: "60% 50%" },
-    "dermal-fillers-botox": { src: PHOTOS.injectables, position: "55% 45%" },
+    "dermal-fillers-botox": { src: PHOTOS.injectables, position: "45% 50%" },
     "medical-facials": { src: PHOTOS.facial, position: "40% 50%" },
   };
 
