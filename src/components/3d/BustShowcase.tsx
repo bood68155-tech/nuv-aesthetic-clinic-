@@ -1,6 +1,15 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Component,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import Image from "next/image";
 import { Canvas } from "@react-three/fiber";
 import {
   Environment,
@@ -95,6 +104,48 @@ function Studio() {
   );
 }
 
+function webglAvailable() {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+/** Still portrait shown when WebGL is unavailable or the scene fails. */
+function StillPortrait() {
+  return (
+    <Image
+      src="/images/studio-3d.webp"
+      alt="3D portrait of the female model"
+      fill
+      sizes="(min-width: 1024px) 40vw, 100vw"
+      className="object-cover"
+    />
+  );
+}
+
+/** Keeps a WebGL failure inside the viewer instead of breaking the page. */
+class ViewerBoundary extends Component<
+  { children: ReactNode; fallback: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    console.warn("3D portrait viewer failed; showing a still image.", error);
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
 /**
  * Lightweight 3D portrait viewer for the public site: just the two busts,
  * a gentle turntable and drag-to-rotate. Rendering pauses whenever the
@@ -103,6 +154,7 @@ function Studio() {
 export default function BustShowcase({ className }: { className?: string }) {
   const [gender, setGender] = useState<Gender>("female");
   const [visible, setVisible] = useState(false);
+  const [canRender] = useState(webglAvailable);
   const container = useRef<HTMLDivElement>(null);
   const reducedMotion = useMemo(
     () =>
@@ -129,66 +181,95 @@ export default function BustShowcase({ className }: { className?: string }) {
   return (
     <div
       ref={container}
-      className={cn("relative overflow-hidden rounded-[4px] bg-gold", className)}
+      className={cn(
+        "relative overflow-hidden rounded-[4px] bg-gold",
+        className,
+      )}
     >
-      <Canvas
-        frameloop={visible ? "always" : "never"}
-        dpr={[1, 1.5]}
-        camera={{ position: [0, 0.15, 5.6], fov: 30, near: 0.1, far: 30 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-        onCreated={({ gl }) => {
-          gl.toneMapping = THREE.NeutralToneMapping;
-          gl.toneMappingExposure = 1.02;
-        }}
-        style={{ width: "100%", height: "100%", touchAction: "pan-y" }}
-      >
-        <hemisphereLight args={["#FFF9F1", "#CFC2B3", 0.55]} />
-        <directionalLight position={[3.2, 4.2, 5.2]} intensity={1.5} color="#FFF6EC" />
-        <directionalLight position={[-4.6, 1.2, 3.4]} intensity={0.5} color="#F3ECE3" />
-        <directionalLight position={[-2.4, 3, -4.8]} intensity={0.9} color="#FFEEDD" />
-        <Suspense fallback={null}>
-          <Studio />
-          <Bust gender={gender} />
-        </Suspense>
-        <OrbitControls
-          makeDefault
-          enablePan={false}
-          enableZoom={false}
-          enableDamping
-          dampingFactor={0.08}
-          rotateSpeed={0.6}
-          autoRotate={!reducedMotion}
-          autoRotateSpeed={0.9}
-          minPolarAngle={Math.PI / 2 - 0.3}
-          maxPolarAngle={Math.PI / 2 + 0.12}
-        />
-      </Canvas>
+      {canRender ? (
+        <ViewerBoundary fallback={<StillPortrait />}>
+          <Canvas
+            frameloop={visible ? "always" : "never"}
+            dpr={[1, 1.5]}
+            camera={{ position: [0, 0.15, 5.6], fov: 30, near: 0.1, far: 30 }}
+            gl={{
+              antialias: true,
+              alpha: true,
+              powerPreference: "high-performance",
+            }}
+            onCreated={({ gl }) => {
+              gl.toneMapping = THREE.NeutralToneMapping;
+              gl.toneMappingExposure = 1.02;
+            }}
+            style={{ width: "100%", height: "100%", touchAction: "pan-y" }}
+          >
+            <hemisphereLight args={["#FFF9F1", "#CFC2B3", 0.55]} />
+            <directionalLight
+              position={[3.2, 4.2, 5.2]}
+              intensity={1.5}
+              color="#FFF6EC"
+            />
+            <directionalLight
+              position={[-4.6, 1.2, 3.4]}
+              intensity={0.5}
+              color="#F3ECE3"
+            />
+            <directionalLight
+              position={[-2.4, 3, -4.8]}
+              intensity={0.9}
+              color="#FFEEDD"
+            />
+            <Suspense fallback={null}>
+              <Studio />
+              <Bust gender={gender} />
+            </Suspense>
+            <OrbitControls
+              makeDefault
+              enablePan={false}
+              enableZoom={false}
+              enableDamping
+              dampingFactor={0.08}
+              rotateSpeed={0.6}
+              autoRotate={!reducedMotion}
+              autoRotateSpeed={0.9}
+              minPolarAngle={Math.PI / 2 - 0.3}
+              maxPolarAngle={Math.PI / 2 + 0.12}
+            />
+          </Canvas>
+        </ViewerBoundary>
+      ) : (
+        <StillPortrait />
+      )}
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
-        <span className="eyebrow rounded-full bg-cream/85 px-3 py-1.5 text-ink">
-          Drag to rotate
-        </span>
-        <div
-          role="group"
-          aria-label="3D portrait"
-          className="pointer-events-auto inline-flex rounded-full bg-cream/85 p-1"
-        >
-          {(Object.keys(MODELS) as Gender[]).map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={gender === id}
-              onClick={() => setGender(id)}
-              className={cn(
-                "eyebrow rounded-full px-3.5 py-1.5 transition-colors duration-300",
-                gender === id ? "bg-ink text-cream" : "text-ink hover:bg-ink/10",
-              )}
-            >
-              {MODELS[id].label}
-            </button>
-          ))}
+      {canRender ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
+          <span className="eyebrow rounded-full bg-cream/85 px-3 py-1.5 text-ink">
+            Drag to rotate
+          </span>
+          <div
+            role="group"
+            aria-label="3D portrait"
+            className="pointer-events-auto inline-flex rounded-full bg-cream/85 p-1"
+          >
+            {(Object.keys(MODELS) as Gender[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={gender === id}
+                onClick={() => setGender(id)}
+                className={cn(
+                  "eyebrow rounded-full px-3.5 py-1.5 transition-colors duration-300",
+                  gender === id
+                    ? "bg-ink text-cream"
+                    : "text-ink hover:bg-ink/10",
+                )}
+              >
+                {MODELS[id].label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : null}
     </div>
   );
 }
